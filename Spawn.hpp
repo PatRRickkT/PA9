@@ -7,6 +7,7 @@
 using sf::RenderWindow;
 using sf::RectangleShape;
 using sf::Color;
+using sf::Vector2i;
 using sf::Vector2f;
 using std::string;
 using std::vector;
@@ -32,7 +33,6 @@ private:
 	// Program constants
 	RenderWindow& window;
 
-	static constexpr float TILE_SIZE = 60.f;
 
 	int rows;
 	int cols;
@@ -50,6 +50,7 @@ private:
 public:
 	// Standard functions
 	Spawn(RenderWindow& gameWindow);
+	static constexpr float TILE_SIZE = 60.f;
 
 	//---------------------------------------------------------
 	// Map
@@ -63,5 +64,8 @@ public:
 
 	// Misc
 	void updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type); // While dragging tower for placement, highlights valid/invalid spots
+	
+	vector<Vector2i> buildSpawnPoint() const;
+
 };
 
