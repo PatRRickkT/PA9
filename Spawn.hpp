@@ -72,6 +72,7 @@ public:
 	bool screenToTile(Vector2f position, int& row, int& col) const; // Converts a screen position to a grid position for map generationo
 	bool placeTower(TowerType type, Vector2f screenPosition); // Places a tower onto the screen. Returns true if successfully placed.
 	void drawTowers(); // Draws all the palced towers.
+	void clearTowers(); // Removes every placed tower (used when restarting)
 
 	// Misc
 	void updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type); // While dragging tower for placement, highlights valid/invalid spots
