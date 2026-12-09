@@ -74,7 +74,9 @@ Gui::Gui(Font& gameFont, RenderWindow& gameWindow) :
 	dropReady(false),
 	droppedTower(TowerType::None),
 	dropPosition{},
-	gameOverText(gameFont, "GAME OVER", 150)
+	gameOverText(gameFont, "GAME OVER", 150),
+	winText(gameFont, "YOU WIN", 150),
+	restartText(gameFont, "RESTART", 60)
 { 
 	// Texture loading
 	loadTexture(heartTexture, "HeartImage.png");
@@ -192,6 +194,25 @@ Gui::Gui(Font& gameFont, RenderWindow& gameWindow) :
 	gameOverText.setOrigin(goBounds.position + goBounds.size / 2.f);
 	gameOverText.setPosition({ 960.f, 450.f });
 	gameOverText.setFillColor(Color::Red);
+
+	// Win layout (uses the same dark overlay)
+	FloatRect winBounds = winText.getLocalBounds();
+	winText.setOrigin(winBounds.position + winBounds.size / 2.f);
+	winText.setPosition({ 960.f, 450.f });
+	winText.setFillColor(Color::Green);
+
+	// Restart button, centered under the win / game over text
+	restartButton.setSize({ 400.f, 110.f });
+	restartButton.setOrigin({ 200.f, 55.f });
+	restartButton.setPosition({ 960.f, 620.f });
+	restartButton.setFillColor(Color::Yellow);
+	restartButton.setOutlineThickness(4.f);
+	restartButton.setOutlineColor(Color::Black);
+
+	FloatRect rBounds = restartText.getLocalBounds();
+	restartText.setOrigin(rBounds.position + rBounds.size / 2.f);
+	restartText.setPosition({ 960.f, 620.f });
+	restartText.setFillColor(Color::Black);
 }
 
 void Gui::drawWorkingInterface()
@@ -279,6 +300,16 @@ void Gui::drawGameOver()
 {
 	window.draw(gameOverOverlay);
 	window.draw(gameOverText);
+	window.draw(restartButton);
+	window.draw(restartText);
+}
+
+void Gui::drawWin()
+{
+	window.draw(gameOverOverlay);
+	window.draw(winText);
+	window.draw(restartButton);
+	window.draw(restartText);
 }
 
 void Gui::update(Vector2f newMousePos)
@@ -292,6 +323,9 @@ void Gui::update(Vector2f newMousePos)
 
 	if (dragging) // checks if currently dragging a tower
 		dragGhost.setPosition(mousePos); // Ghosted icon follows cursor
+
+	if (restartVisible) // Restart button turns lighter when hovered
+		restartButton.setFillColor(isHovering(restartButton) ? Color(255, 255, 150) : Color::Yellow);
 
 	if (upgradesVisible) // Looped statement for hovering over upgrades
 		for (int i = 0; i < 3; i++)
@@ -307,6 +341,14 @@ bool Gui::isHovering(const RectangleShape& button) const
 
 void Gui::handleEvent(const sf::Event& event)
 {
+	// While the win / game over screen is up, only the restart button can be clicked
+	if (restartVisible) {
+		if (const auto* press = event.getIf<sf::Event::MouseButtonPressed>())
+			if (press->button == sf::Mouse::Button::Left && isHovering(restartButton))
+				restartRequested = true;
+		return;
+	}
+
 	if (const auto* press = event.getIf<sf::Event::MouseButtonPressed>())
 	{
 		if (press->button == sf::Mouse::Button::Left)
@@ -350,6 +392,13 @@ void Gui::handleEvent(const sf::Event& event)
 			draggedTower = TowerType::None;
 		}
 	}
+}
+
+bool Gui::takeRestartRequest()
+{
+	bool wasRequested = restartRequested;
+	restartRequested = false;
+	return wasRequested;
 }
 
 bool Gui::takeMenuRequest()
@@ -404,6 +453,9 @@ void Gui::reset()
 	dropReady = false;
 	menuRequested = false;
 	upgradeClicked = -1;
+	draggedTower = TowerType::None;
+	restartVisible = false;
+	restartRequested = false;
 	hideUpgrades();
 }
 

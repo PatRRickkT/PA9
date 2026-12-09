@@ -91,6 +91,13 @@ private:
 	// Game over screen
 	RectangleShape gameOverOverlay;
 	Text gameOverText;
+	Text winText; // Shown after the last wave is cleared
+
+	// Restart button (only on the win / game over screens)
+	RectangleShape restartButton;
+	Text restartText;
+	bool restartVisible = false;   // True while the win or game over screen is up
+	bool restartRequested = false; // Set when the restart button is clicked
 
 	//----------------------------- Helper Functions
 	bool loadTexture(Texture& texture, const string& filePath); // Loads textures from file
@@ -144,6 +151,10 @@ public:
 		waveNumberText.setString("Wave " + to_string(waveNumber));
 		centerWaveText();
 	}
+	void setWaveCountdown(int nextWave, int secondsLeft) { // Shown in the wave text during the break between waves
+		waveNumberText.setString("Wave " + to_string(nextWave) + " in " + to_string(secondsLeft));
+		centerWaveText();
+	}
 
 	
 
@@ -162,6 +173,7 @@ public:
 	void drawUpgradePanel();           // Draws the slots if visible
 
 	void drawGameOver(); // Dims the screen and shows "GAME OVER"
+	void drawWin();      // Dims the screen and shows "YOU WIN"
 	//---------------------------------------------------------
 	// Screen interaction
 
@@ -172,6 +184,8 @@ public:
 
 	void handleEvent(const sf::Event& event); // Handles all events (screen clicks, dragging, etc.)
 
+	void setRestartVisible(bool visible) { restartVisible = visible; } // Call with true while the win/game over screen is shown
+	bool takeRestartRequest(); // Returns true once after the restart button is clicked
 	bool takeMenuRequest(); // Resets menu request back to false so program only reads one menu click each time
 							// Takes the bool value to be used with opening up the main menu
 	bool takeDrop(TowerType& type, Vector2f& position); // Resets drop indicator back to false after tower placement 

@@ -190,6 +190,11 @@ void Spawn::drawTowers()
 		window.draw(t.shape);
 }
 
+void Spawn::clearTowers()
+{
+	towers.clear();
+}
+
 void Spawn::updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type)
 {
 	RectangleShape invalid;

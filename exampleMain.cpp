@@ -14,11 +14,29 @@ int main()
     tempBack.setSize({ 1920.f,1080.f });
     tempBack.setFillColor(Color::Cyan);
     window.setFramerateLimit(60);
-    int Zombie1Counter = 0;
+    int Zombie1Counter = 0; // Total zombies spawned this game
     int waveCounter = 1;
     float elapsedTime = 0.f;
-    float randomSpawnTime = 0.f;
     bool gameOver = false;
+    bool gameWon = false;
+
+    // Waves. Change these numbers to tune difficulty.
+    struct WaveInfo {
+        int zombieCount;  // How many zombies spawn this wave
+        int zombieHealth; // Health of each zombie
+    };
+    const WaveInfo waves[] = {
+        { 10, 6 },  // Wave 1
+        { 15, 8 },  // Wave 2
+        { 20, 10 }  // Wave 3
+    };
+    const int TOTAL_WAVES = sizeof(waves) / sizeof(waves[0]);
+    const float WAVE_BREAK = 5.f; // Seconds between waves to place towers
+
+    int spawnedThisWave = 0;  // Zombies spawned so far in the current wave
+    float nextSpawnTime = 1.f; // Seconds until the next zombie spawns
+    bool betweenWaves = false; // True during the break after a wave is cleared
+    float breakTimer = 0.f;
 
     sf::Font gameFont;
     if (!gameFont.openFromFile("BBHBogle-Regular.ttf")) {
@@ -38,13 +56,16 @@ int main()
     float timerSpawn = 0.f;
 
     Gui gameGui(gameFont, window);
-    gameGui.setxpCount(500);
+    const int STARTING_XP = 500;
+    gameGui.setxpCount(STARTING_XP);
     gameGui.showUpgrades(TowerType::Flamethrower);
 
     // All this code is just example implementation depending on where we decide to store main
     // Game loop. Contains pseudocode for where other implementation details will be.
     while (window.isOpen())
     {
+        gameGui.setRestartVisible(gameOver || gameWon); // Restart button only works on the win / game over screen
+
         while (const std::optional event = window.pollEvent())
         {
             if (event->is<sf::Event::Closed>())
@@ -53,7 +74,27 @@ int main()
             gameGui.handleEvent(*event);
         }
 
-        if (!gameOver) {
+        // Restart button clicked: put everything back to how a new game starts
+        if (gameGui.takeRestartRequest()) {
+            enemies.clear();
+            spawn.clearTowers();
+            gameGui.reset(); // XP 0, base health 3, wave 1, closes panels
+            gameGui.setxpCount(STARTING_XP);
+
+            gameOver = false;
+            gameWon = false;
+            waveCounter = 1;
+            spawnedThisWave = 0;
+            Zombie1Counter = 0;
+            timerSpawn = 0.f;
+            nextSpawnTime = 1.f;
+            betweenWaves = false;
+            breakTimer = 0.f;
+            elapsedTime = 0.f;
+            clock.restart(); // So the first frame doesn't count the time spent on the end screen
+        }
+
+        if (!gameOver && !gameWon) {
             // Code block for menu button press
             if (gameGui.takeMenuRequest()) {
                 std::cout << "Menu Button Pressed" << std::endl; // To be replaced with main menu
@@ -75,27 +116,37 @@ int main()
             float dt = clock.restart().asSeconds();
             spawn.updateTowers(dt, enemies);
 
-            timerSpawn += dt;
             elapsedTime += dt;
-            randomSpawnTime = 1 + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 100.f;
+            const WaveInfo& wave = waves[waveCounter - 1];
 
-            if (timerSpawn >= randomSpawnTime) {
-                timerSpawn = 0.f;
-                auto enemy = std::make_unique<Zombie1>(6);
-                ++Zombie1Counter;//counter counts how many zoms
+            if (betweenWaves) {
+                // Break between waves: count down, then start the next wave
+                breakTimer -= dt;
+                if (breakTimer <= 0.f) {
+                    betweenWaves = false;
+                    ++waveCounter;
+                    spawnedThisWave = 0;
+                    timerSpawn = 0.f;
+                    nextSpawnTime = 1.f;
+                    gameGui.setWaveNum(waveCounter);
+                }
+                else {
+                    gameGui.setWaveCountdown(waveCounter + 1, static_cast<int>(breakTimer) + 1);
+                }
+            }
+            else if (spawnedThisWave < wave.zombieCount) {
+                // Spawn this wave's zombies one at a time, 1 to 3 seconds apart
+                timerSpawn += dt;
+                if (timerSpawn >= nextSpawnTime) {
+                    timerSpawn = 0.f;
+                    nextSpawnTime = 1.f + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 2.f;
 
-
-                if (Zombie1Counter > 10 && waveCounter == 1) { // if in 1st, 2nd, or 3rd wave - limit amount of zombies
-                    continue;
+                    auto enemy = std::make_unique<Zombie1>(wave.zombieHealth);
+                    enemy->setWaypoints(path);
+                    enemies.push_back(std::move(enemy));
+                    ++spawnedThisWave;
+                    ++Zombie1Counter;
                 }
-                else if (Zombie1Counter > 5 && waveCounter == 2) {
-                    continue;
-                }
-                else if (Zombie1Counter > 10 && waveCounter == 3) {
-                    continue;
-                }
-                enemy->setWaypoints(path);
-                enemies.push_back(std::move(enemy));
             }
 
             for (auto it = enemies.begin(); it != enemies.end(); ) {
@@ -120,6 +171,17 @@ int main()
                     ++it;
                 }
             }
+
+            // Wave cleared: every zombie spawned and none left on the map
+            if (!gameOver && !betweenWaves && spawnedThisWave >= wave.zombieCount && enemies.empty()) {
+                if (waveCounter >= TOTAL_WAVES) {
+                    gameWon = true;
+                }
+                else {
+                    betweenWaves = true;
+                    breakTimer = WAVE_BREAK;
+                }
+            }
         }
 
         
@@ -138,11 +200,15 @@ int main()
         gameGui.drawWorkingInterface();
         if (gameOver)
             gameGui.drawGameOver();
+        else if (gameWon)
+            gameGui.drawWin();
         window.display();
     }
 
     std::cout << "Zombies: " << Zombie1Counter << std::endl;
     if (gameOver)
         std::cout << "Game over, base died" << std::endl;
+    else if (gameWon)
+        std::cout << "You win! Survived all " << TOTAL_WAVES << " waves" << std::endl;
     return 0;
 }
