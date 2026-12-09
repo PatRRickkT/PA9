@@ -35,6 +35,12 @@ Spawn::Spawn(RenderWindow& gameWindow) :
 	};
 
 	loadMap(layout);
+
+	// Tower textures
+	if (!gunTowerTexture.loadFromFile("GunTower.png"))
+		std::cerr << "Couldn't open GunTower.png" << std::endl;
+	if (!gunTowerFlashTexture.loadFromFile("GunTowerFlash.png"))
+		std::cerr << "Couldn't open GunTowerFlash.png" << std::endl;
 }
 
 void Spawn::loadMap(const vector<string>& layout)
@@ -151,13 +157,18 @@ bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
 	newTower.towerCol = col;
 
 	newTower.shape.setSize({ TILE_SIZE, TILE_SIZE });
-	newTower.shape.setPosition({ col * TILE_SIZE,row * TILE_SIZE }); // Snaps the towers poistion to the tile
+	newTower.shape.setOrigin({ TILE_SIZE / 2.f, TILE_SIZE / 2.f }); // Origin at the center so the tower rotates in place
+	newTower.shape.setPosition({ col * TILE_SIZE + TILE_SIZE / 2.f, row * TILE_SIZE + TILE_SIZE / 2.f }); // Snaps the tower to the tile's center
 	newTower.shape.setOutlineThickness(-2.f);
 	newTower.shape.setOutlineColor(Color::Black);
 	
 	switch (type) // Placeholder cases until we figure out images/sprites for towers
 	{
-	case TowerType::Gun:          newTower.shape.setFillColor(Color(90, 90, 90));   break;
+	case TowerType::Gun:
+		newTower.shape.setTexture(&gunTowerTexture, true);
+		newTower.shape.setFillColor(Color::White); // White keeps the texture's own colors
+		newTower.shape.setOutlineThickness(0.f);
+		break;
 	case TowerType::Flamethrower: newTower.shape.setFillColor(Color(230, 120, 30)); break;
 	case TowerType::Wall:         newTower.shape.setFillColor(Color(120, 80, 40));  break;
 	default: return false;
@@ -274,6 +285,13 @@ void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
 {
 	for (PlacedTower& t : towers)
 	{
+		// Muzzle flash: count down and switch back to the idle texture when it ends
+		if (t.flashTimer > 0.f) {
+			t.flashTimer -= dt;
+			if (t.flashTimer <= 0.f && t.type == TowerType::Gun)
+				t.shape.setTexture(&gunTowerTexture);
+		}
+
 		if (!t.logic)
 			continue; // flamethrower and wall currently not implemented
 
@@ -291,6 +309,16 @@ void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
 			{
 				e->damageTaken(true, t.logic->getDamage()); // Applies damage to entity
 				t.logic->startCooldown(); // Restarts gun cooldown
+				if (t.type == TowerType::Gun) { // Shows the muzzle flash for a moment
+					t.shape.setTexture(&gunTowerFlashTexture);
+
+					// Turn the barrel toward the enemy. The image's barrel points up,
+					// and angle() is measured from the right, so add 90 degrees.
+					Vector2f toEnemy = p - t.shape.getPosition();
+					if (toEnemy != Vector2f{ 0.f, 0.f })
+						t.shape.setRotation(toEnemy.angle() + sf::degrees(90.f));
+					t.flashTimer = FLASH_TIME;
+				}
 				std::cout << "Hit! enemy health: " << e->getHealth() << "\n"; // temporary console output to check damage values
 				break; // the gun hits one enemy per shot
 			}

@@ -22,6 +22,7 @@ struct PlacedTower { // Information for placing towers
 		towerCol;
 	RectangleShape shape;
 	std::unique_ptr<Tower> logic; // Stores the logic for the towers.
+	float flashTimer = 0.f; // Seconds left showing the muzzle flash texture (gun tower)
 };
 
 enum class TileType {
@@ -44,6 +45,11 @@ private:
 	vector<vector<TileType>> grid;   // Double vector acting as the map grid
 	vector<RectangleShape> tileShapes; // Vector for stroing tile shapes
 	vector<PlacedTower> towers; // Vector for tracking placed towers
+
+	// Tower textures
+	sf::Texture gunTowerTexture;      // Gun tower idle
+	sf::Texture gunTowerFlashTexture; // Gun tower while firing
+	static constexpr float FLASH_TIME = 0.1f; // How long the muzzle flash shows after a shot
 
 	//----------------------------- Helper Functions
 	void loadMap(const vector<string>& layout); // Builds grid and tileShapes from a text layout
