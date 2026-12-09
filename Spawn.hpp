@@ -1,8 +1,8 @@
 #pragma once
-#include <SFML/Graphics.hpp>
 #include <iostream>
 #include <string>
 #include <vector>
+#include <SFML/Graphics.hpp>
 #include "TowerType.hpp"
 using sf::RenderWindow;
 using sf::RectangleShape;
