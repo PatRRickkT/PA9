@@ -1,0 +1,201 @@
+#include "Spawn.hpp"
+#include "TowerType.hpp"
+
+
+
+Spawn::Spawn(RenderWindow& gameWindow) :
+	window(gameWindow),
+	rows(0),
+	cols(0)
+{
+	// 32 columns, 12 rows
+	// . = grass
+	// # = path
+	// S = enemy spawn     
+	// B = base
+
+
+	// 2d array. load map will read each character and convert each into the apporpirate tile type
+	// If we wanna make multiple maps, we can make multiple layouts and adjust accordingly
+
+	const vector<string> layout = {
+		"................................", // row 0
+		"................................", // row 1
+		"................................", // row 2
+		"................................", // row 3
+		".....############...............", // row 4
+		".#####..........#...............", // row 5
+		".#..............#...............", // row 6 
+		"S#.........     ###############B", // row 7
+		"................................", // row 8
+		"................................", // row 9
+		"................................", // row 10
+		"................................", // row 11
+		"................................"  // row 12
+	};
+
+	loadMap(layout);
+}
+
+void Spawn::loadMap(const vector<string>& layout)
+{
+	// Turning size of array into ints for rows and cols
+	rows = static_cast<int>(layout.size());
+	cols = static_cast<int>(layout[0].size());
+
+	grid.assign(rows, vector<TileType>(cols, TileType::Grass));
+	tileShapes.clear();
+
+	for (int r = 0; r < rows; r++) // Loop to go through every row and column to read
+								   // layout symbols
+	{
+		for (int c = 0; c < cols; c++)
+		{
+			char ch = (c < static_cast<int>(layout[r].size())) ? layout[r][c] : '.'; // Check if suitable size
+
+			TileType type = TileType::Grass;
+			Color color = Color(80, 170, 80); // Defaults tiles to grass
+
+			// Checks symbol to see if a difference tile should be placed.
+			if (ch == '#') { 
+				type = TileType::Path;  
+				color = Color(200, 170, 110); 
+			}
+			if (ch == 'S') { 
+				type = TileType::Spawn; 
+				color = Color(170, 50, 50); 
+			}
+			if (ch == 'B') {
+				type = TileType::Base;
+				color = Color(60, 80, 190); 
+			}
+
+			// Changes grid slot to appropriate type
+			grid[r][c] = type;
+
+			// Creates a title in the spot based on pixels
+			RectangleShape tile({ TILE_SIZE, TILE_SIZE }); // Creates tile based on 60 x 60 pixels
+			tile.setPosition({ c * TILE_SIZE, r * TILE_SIZE }); // Takes grid coordinate and converts to screen pixel (num of columns and rows * pixel size)
+			tile.setFillColor(color);
+			tile.setOutlineThickness(-1.f);
+			tile.setOutlineColor(Color(0, 0, 0, 60));
+			tileShapes.push_back(tile); // Saves all the titles into tile shape vector
+									    // drawMap() uses for loop to go through vector
+									    // and print the tiles in their apporpirate spots
+		}
+	}
+}
+
+bool Spawn::isOccupied(int curRow, int curCol) const
+{
+	for (const PlacedTower& t : towers) { // Loops through all the currently placed towers and their locations
+		if (t.towerRow == curRow && t.towerCol == curCol) { // If same location found, return true for occupied
+			return true;
+		}
+		
+	}
+	return false;
+}
+
+bool Spawn::canPlaceOn(TowerType type, TileType tile) const
+{
+	if (type == TowerType::Wall)
+		return tile == TileType::Path;
+
+	return tile == TileType::Grass;
+}
+
+void Spawn::drawMap()
+{
+	for (const RectangleShape& tile : tileShapes) // For loop to draw all tiles stored in tileShapes vector
+		window.draw(tile);
+}
+
+TileType Spawn::getTile(int row, int col) const
+{
+	if (row < 0 || row >= rows || col < 0 || col >= cols)
+		return TileType::Path; // Makes out of bound tiles not buildable just in case
+
+	return grid[row][col];
+}
+
+bool Spawn::screenToTile(Vector2f position, int& row, int& col) const
+{
+	if (position.x < 0.f || position.y < 0.f)
+		return false;
+
+	// Turns pixel positions into the col/row in their in so things tick to a tile
+	col = static_cast<int>(position.x / TILE_SIZE);
+	row = static_cast<int>(position.y / TILE_SIZE);
+
+	return row < rows && col < cols;
+}
+
+bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
+{
+	int row,
+		col;
+
+	// Placement validation
+	if (!screenToTile(screenPosition, row, col))
+		return false; // invalid position/off the map
+	if (!canPlaceOn(type, getTile(row, col)))
+		return false; // Tower isn't being placed on it's appropriate tile (Path for wall, grass for others)
+	if (isOccupied(row, col))
+		return false; // Tower placed at current tile
+
+	// Tower setup
+	PlacedTower newTower;
+	newTower.type = type;
+	newTower.towerRow = row;
+	newTower.towerCol = col;
+
+	newTower.shape.setSize({ TILE_SIZE, TILE_SIZE });
+	newTower.shape.setPosition({ col * TILE_SIZE,row * TILE_SIZE }); // Snaps the towers poistion to the tile
+	newTower.shape.setOutlineThickness(-2.f);
+	newTower.shape.setOutlineColor(Color::Black);
+	
+	switch (type) // Placeholder cases until we figure out images/sprites for towers
+	{
+	case TowerType::Gun:          newTower.shape.setFillColor(Color(90, 90, 90));   break;
+	case TowerType::Flamethrower: newTower.shape.setFillColor(Color(230, 120, 30)); break;
+	case TowerType::Wall:         newTower.shape.setFillColor(Color(120, 80, 40));  break;
+	default: return false;
+	}
+
+	towers.push_back(newTower); // Inserts the newly placed tower into the list of placed towers for future comparisons
+	return true; 
+}
+
+void Spawn::drawTowers()
+{
+	for (const PlacedTower& t : towers) // For loop for iterating through all placed towers
+		window.draw(t.shape);
+}
+
+void Spawn::updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type)
+{
+	RectangleShape invalid;
+	invalid.setSize({ 60.f,60.f });
+	invalid.setFillColor(Color::Red);
+
+	RectangleShape valid;
+	valid.setSize({ 60.f,60.f });
+	valid.setFillColor(Color::Green);
+
+	if (dragging) {
+
+		int row, col;
+
+		if (screenToTile(mousePos, row, col)) {
+			if (canPlaceOn(type, getTile(row, col))) {
+				valid.setPosition({ col * TILE_SIZE, row * TILE_SIZE });
+				window.draw(valid);
+			}
+			else {
+				invalid.setPosition({ col * TILE_SIZE, row * TILE_SIZE });
+				window.draw(invalid);
+			}
+		}
+	}
+}

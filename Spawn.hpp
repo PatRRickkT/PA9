@@ -1,0 +1,67 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <iostream>
+#include <string>
+#include <vector>
+#include "TowerType.hpp"
+using sf::RenderWindow;
+using sf::RectangleShape;
+using sf::Color;
+using sf::Vector2f;
+using std::string;
+using std::vector;
+
+struct PlacedTower { // Information for placing towers
+	TowerType type;
+	int towerRow,
+		towerCol;
+	RectangleShape shape;
+};
+
+enum class TileType {
+	Grass,   // Tower placement tiles
+	Path,    // Enemy walking path tiles
+	Spawn,   // Enemy spawnpoint tiles
+	Base     // Player base tiles
+};
+
+class Spawn
+{
+private:
+	//----------------------------- Data members
+	// Program constants
+	RenderWindow& window;
+
+	static constexpr float TILE_SIZE = 60.f;
+
+	int rows;
+	int cols;
+	vector<vector<TileType>> grid;   // Double vector acting as the map grid
+	vector<RectangleShape> tileShapes; // Vector for stroing tile shapes
+	vector<PlacedTower> towers; // Vector for tracking placed towers
+
+	//----------------------------- Helper Functions
+	void loadMap(const vector<string>& layout); // Builds grid and tileShapes from a text layout
+
+	bool isOccupied(int row, int col) const; // Checks if tower is already on a tile. Returns true if there is
+
+	bool canPlaceOn(TowerType type, TileType tile) const; // Checks if a tower can be placed on a certain tile (Path for wall, Grass for gun and flame)
+
+public:
+	// Standard functions
+	Spawn(RenderWindow& gameWindow);
+
+	//---------------------------------------------------------
+	// Map
+	void drawMap(); // Draws every tile
+
+	// Tower Placement
+	TileType getTile(int curRow, int curCol) const; // Returns the tile type at a grid position (Used for checking if towers can be placed on a tile)
+	bool screenToTile(Vector2f position, int& row, int& col) const; // Converts a screen position to a grid position for map generationo
+	bool placeTower(TowerType type, Vector2f screenPosition); // Places a tower onto the screen. Returns true if successfully placed.
+	void drawTowers(); // Draws all the palced towers.
+
+	// Misc
+	void updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type); // While dragging tower for placement, highlights valid/invalid spots
+};
+
