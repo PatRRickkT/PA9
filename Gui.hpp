@@ -1,0 +1,190 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <iostream>
+#include <string>
+#include <vector>
+#include "TowerType.hpp"
+
+using sf::Font;
+using sf::RenderWindow;
+using sf::Text;
+using sf::RectangleShape;
+using sf::Sprite;
+using sf::Texture;
+using sf::Color;
+using sf::FloatRect;
+using sf::Vector2f;
+using std::string;
+using std::to_string;
+
+class Gui
+{
+private:
+	//----------------------------- Data members
+	// Program constants
+	Font& font;
+	RenderWindow& window;
+	Vector2f mousePos;
+	
+	// Other program values
+	bool menuRequested; // Checks if user clicked on menu (bool value to be used outside of gui to display menu)
+
+	// Stat values
+	int xpCount;
+	int baseHealth;
+	int waveNumber;
+	
+	// Gui textures
+	Texture heartTexture;
+	Texture menuTexture;
+	Texture gunTexture;
+	Texture flameTexture;
+	Texture wallTexture;
+
+	// Gui Base Layout
+	Sprite heartSprite;
+	Text xpCountText;
+	Text baseHealthText;
+	Text waveNumberText;
+	RectangleShape menuButton;
+
+	// Interface Background
+	RectangleShape interfaceBack;
+
+	// Tower interface 
+	RectangleShape towerInterfaceBase;
+	RectangleShape towerTitleBase;
+	Text towerTitle;
+	
+	// Upgrade interface
+	RectangleShape upgradeInterfaceBase;
+	RectangleShape upgradeTitleBase;
+	Text upgradeTitle;
+
+
+	// Upgrade slots
+	bool upgradesVisible;
+	TowerType selectedTower;
+	RectangleShape upgradeSlots[3];
+	std::vector<Text> upgradeLabels;
+	int upgradeClicked; // -1 = none, otherwise slot index 0-2
+
+	// Tower buttons
+	RectangleShape gunTowerLogo;
+	RectangleShape flamethrowerTowerLogo;
+	RectangleShape wallTowerLogo;
+
+	// Tower prices
+	Text gunCostText;
+	Text flameCostText;
+	Text wallCostText;
+
+	// Dragging & dropping towers
+	bool dragging; // Checks if dragging after clicking
+	TowerType draggedTower;
+	RectangleShape dragGhost; // Transparent copy of the icon that follows the cursor when dragging
+
+	bool dropReady; // Checks if drop placement is valid
+	TowerType droppedTower; // Which tower is being placed
+	Vector2f dropPosition; // Where tower is being placed
+
+	// Game over screen
+	RectangleShape gameOverOverlay;
+	Text gameOverText;
+
+	//----------------------------- Helper Functions
+	bool loadTexture(Texture& texture, const string& filePath); // Loads textures from file
+
+	void centerWaveText(); // Centers the wave text in the middle of the screen
+
+	void updateHover(RectangleShape& button); // Updates transparency when hovering over a button
+
+	void startDrag(TowerType type); // Initiates icon dragging
+
+	void updateTowerButton(RectangleShape& button, TowerType type); // Makes tower icon grayed out if player can't afford
+
+public:
+	// Standard Functions
+
+	Gui(Font& gameFont, RenderWindow& gameWindow); // Parameterized constructor for getting font and getting renderwindow from main
+												   // and draws the layout.
+
+	~Gui() {
+	}
+
+	// getters
+	int getXpCount() const{
+		return xpCount;
+	}
+	int getBaseHealth() const{
+		return baseHealth;
+	}
+	int getWaveNum() const {
+		return waveNumber;
+	}
+	TowerType getDraggedTower() const{
+		return draggedTower;
+	}
+	bool getDragState() const {
+		return dragging;
+	}
+
+
+	// setters (also updates text on screen)
+	void setxpCount(int newCount) {
+		xpCount = newCount;
+		xpCountText.setString("XP: " + to_string(xpCount));
+	}
+	void setBaseHealth(int newHealth){
+		baseHealth = newHealth;
+		baseHealthText.setString(to_string(baseHealth));
+	}
+	void setWaveNum(int newWave) {
+		waveNumber = newWave;
+		waveNumberText.setString("Wave " + to_string(waveNumber));
+		centerWaveText();
+	}
+
+	
+
+	//---------------------------------------------------------
+	// Displaying interface
+
+	void drawWorkingInterface(); // Wraps all gui functions and layout to display and interact with main
+
+	void drawGuiLayout(); // Draws the layout/look of gui with working menu button
+						  // (to be used in drawWorkingInterface in conjuction with other draw/interaction functions)
+	
+	void drawTowerLogos(); // Displays tower logos in tower interface
+
+	void showUpgrades(TowerType type); // Opens the upgrade panel for chosen tower
+	void hideUpgrades();               // Closes upgrade panel for chosen tower
+	void drawUpgradePanel();           // Draws the slots if visible
+
+	void drawGameOver(); // Dims the screen and shows "GAME OVER"
+	//---------------------------------------------------------
+	// Screen interaction
+
+
+	void update(Vector2f newMousePos); // Wraps all mouse hovering interactions
+
+	bool isHovering(const RectangleShape& button)const ; // Checks if cursor is over a button
+
+	void handleEvent(const sf::Event& event); // Handles all events (screen clicks, dragging, etc.)
+
+	bool takeMenuRequest(); // Resets menu request back to false so program only reads one menu click each time
+							// Takes the bool value to be used with opening up the main menu
+	bool takeDrop(TowerType& type, Vector2f& position); // Resets drop indicator back to false after tower placement 
+														// Output parameters for which tower is going to be dropped and where.
+	int getTowerCost(TowerType type) const; // Returns the cost of a chosen tower
+
+	bool canAfford(TowerType type) const; // Checks if there is enough XP for player to purchase tower
+
+	int takeUpgradeClick(); // Returns which upgrade slot was clicked and resets back to -1
+	//---------------------------------------------------------
+	// Other
+	void reset(); // Function for resseting values if we include a new game implementation after one has been done
+
+
+};
+
