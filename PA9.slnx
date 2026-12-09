@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="PA9.vcxproj" Id="2954745d-de6f-4e3b-9484-b226d8422208" />
+</Solution>
