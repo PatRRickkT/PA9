@@ -1,4 +1,3 @@
-#pragma once
 #include "Entity.h"
 
 
@@ -8,7 +7,7 @@ private:
 	float mDamageMultI;
 
 public: 
-	Zombie1(int health = 1, int speed = 10, double damage = 0.5, int numOfXP = 5)
+	Zombie1(int health = 1, float speed = 60.f, double damage = 0.5, int numOfXP = 5)
 		: Entity(health, speed, damage, numOfXP), mDamageMultiplierN(1.5), mDamageMultI(1.2) {
 	}
 

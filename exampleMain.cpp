@@ -1,14 +1,24 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <memory> //for unique_ptr enemy
 #include "Gui.hpp"
 #include "Spawn.hpp"
+#include "Entity.h"
+#include "Zombie1.h"
 
 int main()
 {
+    srand(static_cast<unsigned>(time(0)));
 	sf::RenderWindow window(sf::VideoMode({ 1920, 1080 }), "TD Test");
     RectangleShape tempBack;
     tempBack.setSize({ 1920.f,1080.f });
     tempBack.setFillColor(Color::Cyan);
+    window.setFramerateLimit(60);
+    int Zombie1Counter = 0;
+    int waveCounter = 1;
+    bool hasRun = false;
+    float elapsedTime = 0.f;
+    float randomSpawnTime = 0.f;
 
     sf::Font gameFont;
     if (!gameFont.openFromFile("BBHBogle-Regular.ttf")) {
@@ -17,6 +27,15 @@ int main()
     }
 
     Spawn spawn(window);
+    vector<Vector2i> waypoints = spawn.buildSpawnPoint();
+
+    vector<Vector2f> path;
+    for (const Vector2i& w : waypoints)
+        path.push_back({ (w.x + 0.5f) * Spawn::TILE_SIZE, (w.y + 0.5f) * Spawn::TILE_SIZE });
+
+    vector<std::unique_ptr<Entity>> enemies; //vector holding enemies
+    sf::Clock clock;
+    float timerSpawn = 0.f;
 
     Gui gameGui(gameFont, window);
     gameGui.setxpCount(500);
@@ -52,6 +71,54 @@ int main()
         if (slot != -1)
             std::cout << "Upgrade Slot " << slot << std::endl;
 
+        float dt = clock.restart().asSeconds();
+
+        timerSpawn += dt;
+        elapsedTime += dt;
+        randomSpawnTime = 1 + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 100.f;
+
+        if (timerSpawn >= randomSpawnTime) {
+            timerSpawn = 0.f;
+            auto enemy = std::make_unique<Zombie1>();
+            ++Zombie1Counter;//counter counts how many zoms
+          
+
+            if (Zombie1Counter > 10 && waveCounter == 1) { // if in 1st, 2nd, or 3rd wave - limit amount of zombies
+                continue;
+            } 
+            else if (Zombie1Counter > 5 && waveCounter == 2) {
+                continue;
+            } 
+            else if (Zombie1Counter > 10 && waveCounter == 3) {
+                continue;
+            }
+            enemy->setWaypoints(path);
+            enemies.push_back(std::move(enemy));
+        }
+
+        for (auto it = enemies.begin(); it != enemies.end(); ) {
+            (*it)->update(dt); // move enemy for frame
+
+            if (!hasRun && elapsedTime >= 10.0f) { // kill one
+                (*it)->setHealth(0);
+                hasRun = true;
+            }
+        
+            if (!(*it)->isAlive()) {
+                gameGui.setxpCount(gameGui.getXpCount() + (*it)->xpValue()); // if not alive-> set XP in gui bar
+                it = enemies.erase(it); // if not alive -> remove
+                
+            }
+            else if ((*it)->hasBreachedBase()) {
+                it = enemies.erase(it);
+                
+            }
+            else {
+                ++it;
+            }
+        }
+
+        
        // Code block for making a tile turn transparent if hovering a tower over it
 
   
@@ -60,8 +127,13 @@ int main()
         spawn.drawMap();
         spawn.updateTileHighlight(window.mapPixelToCoords(sf::Mouse::getPosition(window)), gameGui.getDragState(), gameGui.getDraggedTower());
         spawn.drawTowers();
+        for (const auto& e : enemies) e->draw(window);
+        spawn.updateTileHighlight(window.mapPixelToCoords(sf::Mouse::getPosition(window)),
+            gameGui.getDragState(), gameGui.getDraggedTower());
         gameGui.update(window.mapPixelToCoords(sf::Mouse::getPosition(window))); // Tracks mouse position and sends to gameGui
         gameGui.drawWorkingInterface();
         window.display();
     }
+    std::cout << "Zombies: " << Zombie1Counter << std::endl;
+    return 0;
 }

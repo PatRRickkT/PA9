@@ -25,8 +25,8 @@ Spawn::Spawn(RenderWindow& gameWindow) :
 		"................................", // row 3
 		".....############...............", // row 4
 		".#####..........#...............", // row 5
-		".#...............#...............", // row 6 
-		"S#...............##############B", // row 7
+		".#..............#...............", // row 6 
+		"S#.........     ###############B", // row 7
 		"................................", // row 8
 		"................................", // row 9
 		"................................", // row 10
@@ -199,3 +199,68 @@ void Spawn::updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type
 		}
 	}
 }
+
+vector<Vector2i> Spawn::buildSpawnPoint() const
+{
+	vector<Vector2i> waypoints;
+	Vector2i current{ -1, -1 };
+
+	for (int r = 0; r < rows; r++) { // locate spawn tile
+		for (int c = 0; c < cols; c++) {
+			if (grid[r][c] == TileType::Spawn) {
+				current = { c, r }; // x = cols, y = rows
+				break;
+			}
+		}
+		if (current.x != -1) { //x val of spawn tile found
+			break;
+		}
+	}
+
+	if (current.x == -1) { //no spawn tile
+		return waypoints;
+	}
+
+	vector<vector<bool>> visited(rows, vector<bool>(cols, false));
+
+
+	const Vector2i directions[4] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} }; // right, left, down, up
+
+	// 2. Follow the path until reaching the end
+	while (true) {
+		waypoints.push_back(current);
+		visited[current.y][current.x] = true;
+
+		
+		if (grid[current.y][current.x] == TileType::Base) { // stop when base tile 
+			break;
+		}
+
+		bool foundNext = false;
+
+		for (const auto& dir : directions) { // for each direction in directions
+			int nextC = current.x + dir.x; // next column
+			int nextR = current.y + dir.y; // next row
+
+			// check grid bounds first, prevent out-of-range crashes
+			if (nextR >= 0 && nextR < rows && nextC >= 0 && nextC < cols) {
+				TileType nextTile = grid[nextR][nextC];
+
+				if (!visited[nextR][nextC] &&
+					(nextTile == TileType::Path || nextTile == TileType::Base)) { 
+					current = { nextC, nextR }; // move current to new unvistited tile
+					foundNext = true; // found next waypoint
+					break;
+				}
+			}
+		}
+
+		// exit if dead-end or no unvisited path tiles remain
+		if (!foundNext) {
+			break;
+		}
+	}
+
+	return waypoints; // return for each set found
+}
+
