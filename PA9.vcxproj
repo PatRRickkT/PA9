@@ -108,15 +108,12 @@ xcopy /y /d /q "$(ProjectDir)*.ttf" "$(OutDir)"</Command>
     <ClCompile Include="GunTower.cpp" />
     <ClCompile Include="Flamethrower.cpp" />
     <ClCompile Include="Wall.cpp" />
-    <!-- Not compiled yet: these have no #includes and are not wired into main (see CHECKLIST.md section 1) -->
-    <ClCompile Include="Run.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="UserLogin.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="Run.cpp" />
+    <ClCompile Include="UserLogin.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Run.hpp" />
+    <ClInclude Include="UserLogin.hpp" />
     <ClInclude Include="Gui.hpp" />
     <ClInclude Include="Spawn.hpp" />
     <ClInclude Include="TowerType.hpp" />
