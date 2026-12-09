@@ -20,17 +20,17 @@ and no win or lose.
 ## 1. Build and project wiring (do first)
 - [ ] Settle on one `main()`. `exampleMain.cpp` runs the SFML window and `Run.cpp` is a separate console
       menu; nothing connects them.
-- [ ] `Run.cpp` and `UserLogin.cpp` have no includes or header. `Run.cpp` uses `AccountStore`, `Player`
+- [x] `Run.cpp` and `UserLogin.cpp` have no includes or header. `Run.cpp` uses `AccountStore`, `Player`
       and `readChoice` without including them. Split into `UserLogin.hpp/.cpp` and `Run.hpp/.cpp`.
-- [ ] Add a build file (CMakeLists.txt or Makefile) so every teammate builds the same way. The binary
+- [x] Add a build file (CMakeLists.txt or Makefile) so every teammate builds the same way. The binary
       currently links SFML from one person's home folder (`~/SFML`).
-- [ ] Make asset paths work no matter where the game is started from (copy assets next to the binary,
+- [x] Make asset paths work no matter where the game is started from (copy assets next to the binary,
       or set the working directory). Right now textures and the font only load if you run from the repo root.
-- [ ] Add include guards to `Bullet.h`, `Zombie1.h`, `Zombie2.h`, `Zombie3.h`.
-- [ ] `.gitignore`: add `build/`, `.DS_Store`, `players.txt`, `players.txt.tmp`.
+- [x] Add include guards to `Bullet.h`, `Zombie1.h`, `Zombie2.h`, `Zombie3.h`.
+- [x] `.gitignore`: add `build/`, `.DS_Store`, `players.txt`, `players.txt.tmp`.
 
 ## 2. Map and path
-- [ ] Fix the map layout in `Spawn.cpp`. Row 7 has spaces (`"S#.........     ###...B"`), which load as
+- [x] Fix the map layout in `Spawn.cpp`. Row 7 has spaces (`"S#.........     ###...B"`), which load as
       grass and break the path. The path from `S` doesn't connect to `B`.
 - [ ] The map has 13 rows × 60 px = 780 px. Check it lines up with the HUD panel starting at y=781.
 - [ ] The design calls for two spawn tunnels; the layout has only one `S`.

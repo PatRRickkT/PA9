@@ -1,3 +1,4 @@
+#pragma once
 #include "Entity.h"
 
 class Zombie3 : public Entity {

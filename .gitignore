@@ -426,3 +426,7 @@ FodyWeavers.xsd
 #*.lscache
 
 *.json
+build/
+.DS_Store
+players.txt
+players.txt.tmp
