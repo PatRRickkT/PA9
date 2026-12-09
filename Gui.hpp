@@ -88,6 +88,10 @@ private:
 	TowerType droppedTower; // Which tower is being placed
 	Vector2f dropPosition; // Where tower is being placed
 
+	// Game over screen
+	RectangleShape gameOverOverlay;
+	Text gameOverText;
+
 	//----------------------------- Helper Functions
 	bool loadTexture(Texture& texture, const string& filePath); // Loads textures from file
 
@@ -156,6 +160,8 @@ public:
 	void showUpgrades(TowerType type); // Opens the upgrade panel for chosen tower
 	void hideUpgrades();               // Closes upgrade panel for chosen tower
 	void drawUpgradePanel();           // Draws the slots if visible
+
+	void drawGameOver(); // Dims the screen and shows "GAME OVER"
 	//---------------------------------------------------------
 	// Screen interaction
 

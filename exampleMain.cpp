@@ -16,9 +16,9 @@ int main()
     window.setFramerateLimit(60);
     int Zombie1Counter = 0;
     int waveCounter = 1;
-    bool hasRun = false;
     float elapsedTime = 0.f;
     float randomSpawnTime = 0.f;
+    bool gameOver = false;
 
     sf::Font gameFont;
     if (!gameFont.openFromFile("BBHBogle-Regular.ttf")) {
@@ -53,73 +53,77 @@ int main()
             gameGui.handleEvent(*event);
         }
 
-        // Code block for menu button press
-        if (gameGui.takeMenuRequest()) {
-            std::cout << "Menu Button Pressed" << std::endl; // To be replaced with main menu
-        }
-
-        // Code block for dropping tower
-        TowerType type;
-        Vector2f pos;
-        if (gameGui.takeDrop(type, pos)) { // Finds location for placing the tower
-            if (spawn.placeTower(type,pos)) // Checks if valid and if so, places the tower
-                gameGui.setxpCount(gameGui.getXpCount() - gameGui.getTowerCost(type)); // Deducts appropriate amount of xp
-        }
-
-        // Code block for clicking a tower upgrade
-        int slot = gameGui.takeUpgradeClick();
-        if (slot != -1)
-            std::cout << "Upgrade Slot " << slot << std::endl;
-
-        float dt = clock.restart().asSeconds();
-
-        timerSpawn += dt;
-        elapsedTime += dt;
-        randomSpawnTime = 1 + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 100.f;
-
-        if (timerSpawn >= randomSpawnTime) {
-            timerSpawn = 0.f;
-            auto enemy = std::make_unique<Zombie1>();
-            ++Zombie1Counter;//counter counts how many zoms
-          
-
-            if (Zombie1Counter > 10 && waveCounter == 1) { // if in 1st, 2nd, or 3rd wave - limit amount of zombies
-                continue;
-            } 
-            else if (Zombie1Counter > 5 && waveCounter == 2) {
-                continue;
-            } 
-            else if (Zombie1Counter > 10 && waveCounter == 3) {
-                continue;
+        if (!gameOver) {
+            // Code block for menu button press
+            if (gameGui.takeMenuRequest()) {
+                std::cout << "Menu Button Pressed" << std::endl; // To be replaced with main menu
             }
-            enemy->setWaypoints(path);
-            enemies.push_back(std::move(enemy));
+
+            // Code block for dropping tower
+            TowerType type;
+            Vector2f pos;
+            if (gameGui.takeDrop(type, pos)) { // Finds location for placing the tower
+                if (spawn.placeTower(type, pos)) // Checks if valid and if so, places the tower
+                    gameGui.setxpCount(gameGui.getXpCount() - gameGui.getTowerCost(type)); // Deducts appropriate amount of xp
+            }
+
+            // Code block for clicking a tower upgrade
+            int slot = gameGui.takeUpgradeClick();
+            if (slot != -1)
+                std::cout << "Upgrade Slot " << slot << std::endl;
+
+            float dt = clock.restart().asSeconds();
+            spawn.updateTowers(dt, enemies);
+
+            timerSpawn += dt;
+            elapsedTime += dt;
+            randomSpawnTime = 1 + (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 100.f;
+
+            if (timerSpawn >= randomSpawnTime) {
+                timerSpawn = 0.f;
+                auto enemy = std::make_unique<Zombie1>(6);
+                ++Zombie1Counter;//counter counts how many zoms
+
+
+                if (Zombie1Counter > 10 && waveCounter == 1) { // if in 1st, 2nd, or 3rd wave - limit amount of zombies
+                    continue;
+                }
+                else if (Zombie1Counter > 5 && waveCounter == 2) {
+                    continue;
+                }
+                else if (Zombie1Counter > 10 && waveCounter == 3) {
+                    continue;
+                }
+                enemy->setWaypoints(path);
+                enemies.push_back(std::move(enemy));
+            }
+
+            for (auto it = enemies.begin(); it != enemies.end(); ) {
+                (*it)->update(dt); // move enemy for frame
+
+
+                if (!(*it)->isAlive()) {
+
+                    gameGui.setxpCount(gameGui.getXpCount() + (*it)->xpValue()); // if not alive-> set XP in gui bar
+                    it = enemies.erase(it); // if not alive -> remove
+
+                }
+                else if ((*it)->hasBreachedBase()) {
+                    it = enemies.erase(it);
+                    gameGui.setBaseHealth(gameGui.getBaseHealth() - 1);
+                    if (gameOver = (gameGui.getBaseHealth() <= 0)) {
+                        break;
+
+                    }
+                }
+                else {
+                    ++it;
+                }
+            }
         }
 
-        for (auto it = enemies.begin(); it != enemies.end(); ) {
-            (*it)->update(dt); // move enemy for frame
-
-            if (!hasRun && elapsedTime >= 10.0f) { // kill one
-                (*it)->setHealth(0);
-                hasRun = true;
-            }
         
-            if (!(*it)->isAlive()) {
-                gameGui.setxpCount(gameGui.getXpCount() + (*it)->xpValue()); // if not alive-> set XP in gui bar
-                it = enemies.erase(it); // if not alive -> remove
-                
-            }
-            else if ((*it)->hasBreachedBase()) {
-                it = enemies.erase(it);
-                
-            }
-            else {
-                ++it;
-            }
-        }
-
-        
-       // Code block for making a tile turn transparent if hovering a tower over it
+   
 
   
         
@@ -132,8 +136,13 @@ int main()
             gameGui.getDragState(), gameGui.getDraggedTower());
         gameGui.update(window.mapPixelToCoords(sf::Mouse::getPosition(window))); // Tracks mouse position and sends to gameGui
         gameGui.drawWorkingInterface();
+        if (gameOver)
+            gameGui.drawGameOver();
         window.display();
     }
+
     std::cout << "Zombies: " << Zombie1Counter << std::endl;
+    if (gameOver)
+        std::cout << "Game over, base died" << std::endl;
     return 0;
 }

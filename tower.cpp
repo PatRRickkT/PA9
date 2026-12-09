@@ -51,3 +51,19 @@ int Tower::getFireRate() const { return fireRate; }
 int Tower::getRadius() const { return radius; }
 int Tower::getLevel() const { return level; }
 sf::Vector2f Tower::getPos() const { return pos; }
+
+void Tower::updateCooldown(float dt) // Counts down cooldown until 0
+{
+    if (cooldown > 0.f)
+        cooldown -= dt;
+}
+
+bool Tower::isReady() const
+{
+    return cooldown <= 0.f; // If cooldown has counted down to 0, returns true and is ready to fire.
+}
+
+void Tower::startCooldown()
+{
+    cooldown = (fireRate > 0) ? 1.f / fireRate : 1.f; // iniates the cooldown after a shot
+}

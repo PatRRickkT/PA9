@@ -3,6 +3,9 @@
 #include <string>
 #include <vector>
 #include <SFML/Graphics.hpp>
+#include <memory>
+#include "GunTower.hpp"
+#include "Entity.h"
 #include "TowerType.hpp"
 using sf::RenderWindow;
 using sf::RectangleShape;
@@ -12,11 +15,13 @@ using sf::Vector2f;
 using std::string;
 using std::vector;
 
+
 struct PlacedTower { // Information for placing towers
 	TowerType type;
 	int towerRow,
 		towerCol;
 	RectangleShape shape;
+	std::unique_ptr<Tower> logic; // Stores the logic for the towers.
 };
 
 enum class TileType {
@@ -65,7 +70,8 @@ public:
 	// Misc
 	void updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type); // While dragging tower for placement, highlights valid/invalid spots
 	
-	vector<Vector2i> buildSpawnPoint() const;
+	vector<Vector2i> buildSpawnPoint() const; // Constructs the spawnpoint of the entities depending on where S/Spawnpoint tile is on map
 
+	void updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies); // Reloads towers and shoots enemies in range
 };
 

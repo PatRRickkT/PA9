@@ -36,6 +36,10 @@ class Tower
     int getRadius() const;
     int getLevel() const;
     sf::Vector2f getPos() const;
+
+    void updateCooldown(float dt);
+    bool isReady() const;
+    void startCooldown();
 };
 
 #endif

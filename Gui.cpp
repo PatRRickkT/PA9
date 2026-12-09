@@ -73,7 +73,8 @@ Gui::Gui(Font& gameFont, RenderWindow& gameWindow) :
 	draggedTower(TowerType::None),
 	dropReady(false),
 	droppedTower(TowerType::None),
-	dropPosition{}
+	dropPosition{},
+	gameOverText(gameFont, "GAME OVER", 150)
 { 
 	// Texture loading
 	loadTexture(heartTexture, "HeartImage.png");
@@ -182,6 +183,15 @@ Gui::Gui(Font& gameFont, RenderWindow& gameWindow) :
 	dragGhost.setSize({ 150.f, 150.f });
 	dragGhost.setOrigin({ 75.f, 75.f });
 	dragGhost.setFillColor(Color(255, 255, 255, 160));
+
+	// Game Over layout
+	gameOverOverlay.setSize({ 1920.f, 1080.f });
+	gameOverOverlay.setFillColor(Color(0, 0, 0, 170));
+
+	FloatRect goBounds = gameOverText.getLocalBounds();
+	gameOverText.setOrigin(goBounds.position + goBounds.size / 2.f);
+	gameOverText.setPosition({ 960.f, 450.f });
+	gameOverText.setFillColor(Color::Red);
 }
 
 void Gui::drawWorkingInterface()
@@ -263,6 +273,12 @@ void Gui::drawUpgradePanel()
 		window.draw(upgradeSlots[i]);
 		window.draw(upgradeLabels[i]);
 	}
+}
+
+void Gui::drawGameOver()
+{
+	window.draw(gameOverOverlay);
+	window.draw(gameOverText);
 }
 
 void Gui::update(Vector2f newMousePos)

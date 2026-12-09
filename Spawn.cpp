@@ -26,7 +26,7 @@ Spawn::Spawn(RenderWindow& gameWindow) :
 		".....############...............", // row 4
 		".#####..........#...............", // row 5
 		".#..............#...............", // row 6 
-		"S#.........     ###############B", // row 7
+		"S#..............###############B", // row 7
 		"................................", // row 8
 		"................................", // row 9
 		"................................", // row 10
@@ -163,7 +163,13 @@ bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
 	default: return false;
 	}
 
-	towers.push_back(newTower); // Inserts the newly placed tower into the list of placed towers for future comparisons
+	if (type == TowerType::Gun) {
+		int centerX = static_cast<int>(col * TILE_SIZE + TILE_SIZE / 2.f);
+		int centerY = static_cast<int>(row * TILE_SIZE + TILE_SIZE / 2.f);
+		newTower.logic = std::make_unique<GunTower>(centerX, centerY);
+	}
+
+	towers.push_back(std::move(newTower)); // unique_ptr can't be copied, only moved
 	return true; 
 }
 
@@ -262,5 +268,33 @@ vector<Vector2i> Spawn::buildSpawnPoint() const
 	}
 
 	return waypoints; // return for each set found
+}
+
+void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
+{
+	for (PlacedTower& t : towers)
+	{
+		if (!t.logic)
+			continue; // flamethrower and wall currently not implemented
+
+		t.logic->updateCooldown(dt);
+		if (!t.logic->isReady())
+			continue; // checks if cooldown is ready, if not, shot will not be made.
+
+		for (auto& e : enemies)
+		{
+			if (!e->isAlive()) // Checks if the current targetted entity is alive. If not, conitnue and shot won't be made
+				continue;
+
+			Vector2f p = e->getPosition();
+			if (t.logic->inRange(static_cast<int>(p.x), static_cast<int>(p.y)))
+			{
+				e->damageTaken(true, t.logic->getDamage()); // Applies damage to entity
+				t.logic->startCooldown(); // Restarts gun cooldown
+				std::cout << "Hit! enemy health: " << e->getHealth() << "\n"; // temporary console output to check damage values
+				break; // the gun hits one enemy per shot
+			}
+		}
+	}
 }
 
