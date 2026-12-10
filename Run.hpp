@@ -1,22 +1,126 @@
 #pragma once
-#include "UserLogin.hpp"
 
-// GAME LOOP
-// Console main menu: sign in, pick a mode, play, and show the leaderboard.
-class Run
+#include <SFML/Graphics.hpp>
+#include <vector>
+
+using namespace std;
+using namespace sf;
+
+enum class ProgramState { Menu, Playing };
+
+class MenuDisplay : public Drawable
 {
-    AccountStore store{ "players.txt" };
+private:
+    const Font& font;
+    Text windowTitle;
+    vector<Text> labels;
+    float width;
+    float height;
+    size_t selected = 0;
 
-    static const int WAVES_IN_PLAY_MODE = 3;
+    void draw(RenderTarget& target, RenderStates states) const override
+    {
+        target.draw(windowTitle, states);
 
-    // Sign in screen. The player picks sign in, create account, or guest.
-    // Loops until they get through, so a wrong password just asks again.
-    Player signIn();
+    }
 
-    // The game loop for one game. infinite = false plays 3 waves, true keeps going until game over.
-    void gameLoop(Player& player, bool infinite);
+    void centerText(Text& t, float x, float y) // Centers any text that needs to be printed to the screen
+    {
+        FloatRect b = t.getLocalBounds();
+        t.setOrigin({ b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f });
+        t.setPosition({ x, y });
+    };
+
+    void layout()
+    {
+        centerText(windowTitle, width / 2.0, height / 2.0);
+
+        for (size_t i = 0; i < labels.size(); ++i)
+        {
+            labels[i].setCharacterSize(height * .06);
+            centerText(labels[i], 960, 540);
+        }
+
+        updateColors();
+    }
+
+    void updateColors()
+    {
+        for (size_t i = 0; i < labels.size(); ++i)
+        {
+            labels[i].setFillColor(i == selected ? Color::Yellow : Color::White);
+        }
+    }
 
 public:
-    // Main menu loop. Runs until the player picks Exit.
-    void start();
+    MenuDisplay(const Font& font, float idth, float height)
+        : font(font), windowTitle(font, "", 64), width(width), height(height) {
+    }
+
+    // Getters
+    float getWidth() const { return width; }
+    float getHeight() const { return height; }
+    size_t getSelected() const { return selected; }
+
+    // Setters
+    void setSize(float width, float height) { width = width; height = height; layout(); }
+    void setTitle(const string& title) { windowTitle.setString(title); layout(); }
+    void setLabel(const string& label) { labels.emplace_back(font, label, 32); layout(); }
+
+    // Keyboard and mouse input, claude helped
+    optional<size_t> handleEvent(const Event& event)
+    {
+        if (labels.empty())
+        {
+            return nullopt;
+        }
+
+        if (const auto* key = event.getIf<Event::KeyPressed>())
+        {
+            if (key->code == Keyboard::Key::Up)
+            {
+                selected = (selected + labels.size() - 1) % labels.size();
+                updateColors();
+            }
+            else if (key->code == Keyboard::Key::Down)
+            {
+                selected = (selected + 1) % labels.size();
+                updateColors();
+            }
+            else if (key->code == Keyboard::Key::Enter)
+            {
+                return selected;
+            }
+        }
+
+        if (const auto* move = event.getIf<Event::MouseMoved>())
+        {
+            Vector2f pos(move->position);
+            for (size_t i = 0; i < labels.size(); ++i)
+            {
+                if (labels[i].getGlobalBounds().contains(pos))
+                {
+                    selected = i;
+                    updateColors();
+                }
+            }
+        }
+
+        if (const auto* click = event.getIf<Event::MouseButtonPressed>())
+        {
+            if (click->button == Mouse::Button::Left)
+            {
+                Vector2f pos(click->position);
+                for (std::size_t i = 0; i < labels.size(); ++i)
+                {
+                    if (labels[i].getGlobalBounds().contains(pos))
+                    {
+                        return i;
+                    }
+                }
+            }
+        }
+
+        return nullopt;
+    }
 };

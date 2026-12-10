@@ -1,135 +1,26 @@
-// GAME LOOP
+#include "Run.hpp"
+#include <optional>
 #include "Run.hpp"
 
-#include <iostream>
-#include <stdexcept>
-#include <string>
-
-using namespace std;
-
-Player Run::signIn()
+int runMainMenu()
 {
-    while (true)
-    {
-        try
-        {
-            int c = readChoice("\n1) Sign in  2) Create account  3) Guest\n> ", 1, 3);
-            Player p;
-            if (c == 3)
-            {
-                return p;
-            }
-            string user;
-            string pw;
-            cout << "Username: ";
-            cin >> user;
-            cout << "Password: ";
-            cin >> pw;
-            if (!cin)
-            {
-                throw runtime_error("Input stream closed");
-            }
-            if (c == 2)
-            {
-                store.registerUser(user, pw);
-            }
-            Account a = store.login(user, pw);
-            p.name = a.name;
-            p.guest = false;
-            cout << "Welcome, " << a.name << "! Best score: " << a.bestScore << "\n";
-            return p;
-        }
-        catch (const invalid_argument& e)
-        {
-            cout << "  ! " << e.what() << "\n";
-        }
-        catch (const runtime_error& e)
-        {
-            if (cin.eof())
-            {
-                throw;
-            }
-            cout << "  ! " << e.what() << "\n";
-        }
-    }
-}
+	const float W = 1920.0;
+	const float H = 1080.0;
 
-void Run::gameLoop(Player& player, bool infinite)
-{
-    // Map generation goes here: two mob tunnel spawn points, and the base placement.
+	RenderWindow window(VideoMode({ W, H }), "Tower Defense | Menu");
+	window.setFramerateLimit(60);
 
-    for (int wave = 1; !player.gameOver && (infinite || wave <= WAVES_IN_PLAY_MODE); ++wave)
-    {
-        // Between waves goes here: spend XP on new towers and upgrades.
+	Font font;
 
-        // The wave goes here: enemies spawn from the two tunnels and follow the path,
-        // towers and enemies damage each other by rate of fire.
-        // When an enemy dies, add its XP to player.xp and increase player.kills.
-        // If the base loses all its health, set player.gameOver = true.
+	MenuDisplay menu(font, W, H);
 
-        cout << "\nWave " << wave << " finished.\n";
+	menu.setTitle("Tower Defense");
+	menu.setLabel("Single Player");
+	menu.setLabel("Co-op");
+	menu.setLabel("Quit");
 
-        // Temporary: lets the player end an infinite game until the base logic above
-        // can set player.gameOver. Remove this when it can.
-        if (infinite)
-        {
-            int c = readChoice("1) Next wave  2) Quit\n> ", 1, 2);
-            if (c == 2)
-            {
-                player.gameOver = true;
-            }
-        }
-    }
+	// TODO set authors
 
-    cout << "\nGame over. Kills: " << player.kills << "  XP: " << player.xp
-        << "  Score: " << player.score() << "\n";
+	ProgramState state = ProgramState::Menu;
 
-    // The leaderboard only counts infinite mode.
-    if (infinite)
-    {
-        try
-        {
-            store.recordScore(player);
-        }
-        catch (const exception& e)
-        {
-            cout << "Could not save score: " << e.what() << "\n";
-        }
-    }
-}
-
-void Run::start()
-{
-    bool running = true;
-    while (running)
-    {
-        try
-        {
-            cout << "\n===== TOWER DEFENSE =====\n1) Play\n2) Leaderboard\n3) Exit\n";
-            int c = readChoice("> ", 1, 3);
-            if (c == 1)
-            {
-                Player player = signIn();
-                bool infinite = readChoice("\n1) Play (3 waves)  2) Infinite mode\n> ", 1, 2) == 2;
-                gameLoop(player, infinite);
-            }
-            else if (c == 2)
-            {
-                store.show();
-            }
-            else
-            {
-                running = false;
-            }
-        }
-        catch (const exception& e)
-        {
-            cout << "Error: " << e.what() << "\n";
-            if (cin.eof())
-            {
-                running = false;
-            }
-        }
-    }
-    cout << "Goodbye!\n";
 }
