@@ -1,7 +1,7 @@
 #include "Run.hpp"
 #include <optional>
-#include "Run.hpp"
 #include "UserLogin.hpp"
+#include "Player.hpp"
 
 void runMainMenu()
 {
@@ -18,6 +18,7 @@ void runMainMenu()
 	mainMenu.setTitle("Tower Defense");
 	mainMenu.setLabel("Single Player");
 	mainMenu.setLabel("Co-op");
+	mainMenu.setLabel("Infinite Mode");
 	mainMenu.setLabel("Quit");
 
 	MenuDisplay signInMenu(font, W, H);
