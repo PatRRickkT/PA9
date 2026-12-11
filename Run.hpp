@@ -2,6 +2,8 @@
 
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <optional>
+#include <string>
 
 using namespace std;
 using namespace sf;
@@ -23,6 +25,11 @@ private:
     {
         target.draw(windowTitle, states);
 
+        for (const auto& label : labels)
+        {
+            target.draw(label, states);
+        }
+
     }
 
     void centerText(Text& t, float x, float y) // Centers any text that needs to be printed to the screen
@@ -34,11 +41,12 @@ private:
 
     void layout()
     {
-        centerText(windowTitle, width / 2.0, height / 2.0);
+        windowTitle.setCharacterSize(static_cast<unsigned>(height * 0.11f));
+        centerText(windowTitle, width / 2.0, height* 2.0);
 
         for (size_t i = 0; i < labels.size(); ++i)
         {
-            labels[i].setCharacterSize(height * .06);
+            labels[i].setCharacterSize(static_cast<unsigned>(height * .06));
             centerText(labels[i], 960, 540);
         }
 
@@ -54,7 +62,7 @@ private:
     }
 
 public:
-    MenuDisplay(const Font& font, float idth, float height)
+    MenuDisplay(const Font& font, float width, float height)
         : font(font), windowTitle(font, "", 64), width(width), height(height) {
     }
 
@@ -64,7 +72,7 @@ public:
     size_t getSelected() const { return selected; }
 
     // Setters
-    void setSize(float width, float height) { width = width; height = height; layout(); }
+    void setSize(float w, float h) { width = w; height = h; layout(); }
     void setTitle(const string& title) { windowTitle.setString(title); layout(); }
     void setLabel(const string& label) { labels.emplace_back(font, label, 32); layout(); }
 

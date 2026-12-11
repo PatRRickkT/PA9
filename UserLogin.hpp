@@ -1,14 +1,18 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <exception>
 #include <SFML/Graphics.hpp>
-#include <array>
+#include "Player.hpp"
 
 using namespace std;
 using namespace sf;
 
 class SignInScreen : public Drawable
 {
+public:
+	enum class Action { None, SignedIn, Guest, Back };
+
 private:
 	Font& font;
 	float width;
@@ -20,10 +24,10 @@ private:
 	vector<Text> fieldText;
 	array<RectangleShape, 2>boxes;
 
-	AccountStore& store;      
+	AccountStore& store;
 	float cx;                 // horizontal center of the window
 	float h;                  // window height
-	float messageY_ = 0.f;
+	float messageY = 0.f;
 
 	Text title;
 	Text message;
@@ -32,17 +36,17 @@ private:
 	Text signInBtn, newBtn, guestBtn, backBtn;
 	RectangleShape userBox, passBox;
 
-	std::string username_;
-	std::string password_;
-	bool onPassword_ = false;  
-	Player player;
+	std::string username;
+	std::string password;
+	bool onPassword = false;
+	Player user;
 
 	void draw(RenderTarget& target, RenderStates labels) const override
 	{
 		target.draw(title, labels);
 		target.draw(userLabel, labels);
 		target.draw(userBox, labels);
-		target.draw(userTex_, labels);
+		target.draw(userText, labels);
 		target.draw(passLabel, labels);
 		target.draw(passBox, labels);
 		target.draw(passText, labels);
@@ -58,12 +62,15 @@ private:
 		try
 		{
 			if (create)
-				store.registerUser(username, password);         // throws std::invalid_argument
-			Account acc = store.login(username, password);      // throws std::runtime_error
+			{
+				store.registerUser(username, password);
+			}     
 
-			player = Player{};
-			player.name = acc.name;
-			player.guest = false;
+			Account acc = store.login(username, password);
+
+			user = Player{};
+			user.name = acc.name;
+			user.guest = false;
 			return Action::SignedIn;
 		}
 		catch (const std::exception& e)
@@ -88,14 +95,12 @@ private:
 
 	void refresh()
 	{
-		userText.setString(username_ + (onPassword ? "" : "_"));
+		userText.setString(username + (onPassword ? "" : "_"));
 		passText.setString(string(password.size(), '*') + (onPassword ? "_" : ""));
 		userBox.setOutlineColor(onPassword ? Color::White : Color::Yellow);
 		passBox.setOutlineColor(onPassword ? Color::Yellow : Color::White);
 	}
-
 public:
-	enum class Action {None, SignedIn, Guest, Back};
 
 	SignInScreen(const sf::Font& font, AccountStore& store, float width, float height)
 		: store(store), cx(width / 2.f), h(height),
@@ -103,7 +108,7 @@ public:
 		userLabel(font, "Username", 28), passLabel(font, "Password", 28),
 		userText(font, "", 36), passText(font, "", 36),
 		signInBtn(font, "Sign In", 40), newBtn(font, "New Account", 40),
-		guestBtn(font, "Play as Guest", 40), backBtn(font, "Back", 40)
+		guestBtn(font, "Play as Guest", 40), backBtn(font, "Back", 40) 
 	{
 		// Claude helped
 		const float top = height * 0.30f;
@@ -114,12 +119,14 @@ public:
 		userBox.setPosition({ cx - 250.f, top + 40.f });
 		passLabel.setPosition({ cx - 250.f, top + 130.f });
 		passBox.setPosition({ cx - 250.f, top + 170.f });
+
 		for (auto* box : { &userBox, &passBox })
 		{
 			box->setSize({ 500.f, 60.f });
 			box->setFillColor(Color(35, 35, 65));
 			box->setOutlineThickness(3.f);
 		}
+
 		userText.setPosition({ cx - 240.f, top + 48.f });
 		passText.setPosition({ cx - 240.f, top + 178.f });
 
@@ -135,12 +142,12 @@ public:
 	}
 
 	//Getters
-	const Player& player() const { return player; }
+	const Player& player() const { return user; }
 
 	// Setters
-	void setTitle(const string& title)
+	void setTitle(const string& t)
 	{
-		title.setString(title);
+		title.setString(t);
 		centerText(title, cx, h * 0.15f);
 	}
 
@@ -149,7 +156,7 @@ public:
 		username.clear();
 		password.clear();
 		onPassword = false;
-		player = Player{};
+		user = Player{};
 		setMessage("");
 		refresh();
 	}
@@ -188,14 +195,14 @@ public:
 			{
 				sf::Vector2f pos(click->position);
 
-				if (userBox.getGlobalBounds().contains(pos)) { onPassword_ = false; refresh(); }
-				if (passBox.getGlobalBounds().contains(pos)) { onPassword_ = true;  refresh(); }
+				if (userBox.getGlobalBounds().contains(pos)) { onPassword = false; refresh(); }
+				if (passBox.getGlobalBounds().contains(pos)) { onPassword = true;  refresh(); }
 
 				if (signInBtn.getGlobalBounds().contains(pos)) return submit(false);
 				if (newBtn.getGlobalBounds().contains(pos))    return submit(true);
 				if (guestBtn.getGlobalBounds().contains(pos))
 				{
-					player = Player{};
+					user = Player{};
 					return Action::Guest;
 				}
 				if (backBtn.getGlobalBounds().contains(pos))   return Action::Back;
@@ -204,4 +211,5 @@ public:
 
 		return Action::None;
 	}
+
 };

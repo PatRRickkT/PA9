@@ -8,26 +8,23 @@ void runMainMenu()
 	const float W = 1920.0;
 	const float H = 1080.0;
 
-	RenderWindow window(VideoMode({ W, H }), "Tower Defense | Menu");
+	RenderWindow window(VideoMode({ 1920, 1080}), "Tower Defense | Menu");
 	window.setFramerateLimit(60);
 
 	Font font;
+	if (!font.openFromFile("C:/Windows/Fonts/arial.ttf")) { return;} // Loads in font
 
+	AccountStore store("players.txt");
+	Player player;
 	MenuDisplay mainMenu(font, W, H);
 
 	mainMenu.setTitle("Tower Defense");
 	mainMenu.setLabel("Single Player");
-	mainMenu.setLabel("Co-op");
+	//mainMenu.setLabel("Co-op");
 	mainMenu.setLabel("Infinite Mode");
 	mainMenu.setLabel("Quit");
 
-	MenuDisplay signInMenu(font, W, H);
-	signInMenu.setLabel("Sign In");
-	signInMenu.setLabel("Play As Guest");
-	signInMenu.setLabel("Back");
-
-	// TODO set authors
-	// TODO store info
+	// TODO add author to title screen;
 
 	ProgramState state = ProgramState::MainMenu;
 	GameMode mode = GameMode::SinglePlayer;
@@ -56,15 +53,17 @@ void runMainMenu()
 			case ProgramState::MainMenu:
 				if (auto choice = mainMenu.handleEvent(*event))
 				{
-					if (*choice == 0 || *choice == 1)
+					if (*choice <= 2) // Single player and infinite mode both go to sign in
 					{
-						mode = (*choice == 0) ? GameMode::SinglePlayer : GameMode::Coop;
-						//signIn.setTitle(*choice == 0 ? "Single Player - Sign in " : "Co-op Sign In");
-						//signIn.reset();
+						const GameMode modes[] = { GameMode::SinglePlayer, GameMode::Infinite };
+						const char* titles[] = { "Single Player | Sign In", "Infinite Mode - Sign In" };
+						mode = modes[*choice];
+						signIn.setTitle(titles[*choice]);
+						signIn.reset();
 
 						state = ProgramState::SignIn;
 					}
-					else if (*choice == 2)
+					else if (*choice == 3)
 					{
 						window.close();
 					}
@@ -72,17 +71,21 @@ void runMainMenu()
 				break;
 		
 			case ProgramState::SignIn:
-			
+			{
 				auto action = signIn.handleEvent(*event);
+
 				if (action == SignInScreen::Action::SignedIn || action == SignInScreen::Action::Guest)
 				{
 					player = signIn.player();
 					state = ProgramState::Playing;
 				}
 				else if (action == SignInScreen::Action::Back)
+				{
 					state = ProgramState::MainMenu;
+				}
+				
 				break;
-			
+			}
 			case ProgramState::Playing:
 			
 
@@ -113,7 +116,7 @@ void runMainMenu()
 			window.draw(signIn);
 			break;
 		
-		case ProgramState::Playing
+		case ProgramState::Playing:
 			// GUI CODE GOES HERE FOR GAME
 			break;
 		}
@@ -121,7 +124,7 @@ void runMainMenu()
 		window.display();
 	}
 
-	if (state == GameState::Playing)
+	if (state == ProgramState::Playing)
 	{
 		store.recordScore(player);
 	}
