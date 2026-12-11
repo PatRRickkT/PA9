@@ -8,17 +8,17 @@
 #include <sstream>
 #include <stdexcept>
 
-//Claude made
+//Claude did
 
 namespace
 {
     // Usernames are not case sensitive ("Bob" and "bob" are the same account)
-    bool sameName(const std::string& a, const std::string& b)
+    bool sameName(const string& a, const string& b)
     {
         if (a.size() != b.size())
             return false;
-        for (std::size_t i = 0; i < a.size(); ++i)
-            if (std::tolower(static_cast<unsigned char>(a[i])) != std::tolower(static_cast<unsigned char>(b[i])))
+        for (size_t i = 0; i < a.size(); ++i)
+            if (tolower(static_cast<unsigned char>(a[i])) != tolower(static_cast<unsigned char>(b[i])))
                 return false;
         return true;
     }
@@ -27,19 +27,19 @@ namespace
 // ---------------------------------------------------------------------------
 // readChoice (console input helper)
 // ---------------------------------------------------------------------------
-int readChoice(const std::string& prompt, int lo, int hi)
+int readChoice(const string& prompt, int lo, int hi)
 {
     while (true)
     {
-        std::cout << prompt;
-        std::string line;
-        if (!std::getline(std::cin, line))
-            throw std::runtime_error("Input stream closed.");
+        cout << prompt;
+        string line;
+        if (!getline(cin, line))
+            throw runtime_error("Input stream closed.");
 
         try
         {
-            std::size_t used = 0;
-            int value = std::stoi(line, &used);
+            size_t used = 0;
+            int value = stoi(line, &used);
             if (used == line.size() && value >= lo && value <= hi)
                 return value;
         }
@@ -47,31 +47,31 @@ int readChoice(const std::string& prompt, int lo, int hi)
         {
             // not a number, fall through and ask again
         }
-        std::cout << "Please enter a number from " << lo << " to " << hi << ".\n";
+        cout << "Please enter a number from " << lo << " to " << hi << ".\n";
     }
 }
 
 // ---------------------------------------------------------------------------
 // AccountStore
 // ---------------------------------------------------------------------------
-AccountStore::AccountStore(const std::string& file) : filename(file)
+AccountStore::AccountStore(const string& file) : filename(file)
 {
     load();
 }
 
 // Rules for a new username: 3-16 letters, numbers or _, and not "Guest"
-void AccountStore::checkName(const std::string& n)
+void AccountStore::checkName(const string& n)
 {
     if (n.size() < 3 || n.size() > 16)
-        throw std::invalid_argument("Username must be 3-16 characters.");
+        throw invalid_argument("Username must be 3-16 characters.");
     for (unsigned char c : n)
-        if (!std::isalnum(c) && c != '_')
-            throw std::invalid_argument("Username can only use letters, numbers and _.");
+        if (!isalnum(c) && c != '_')
+            throw invalid_argument("Username can only use letters, numbers and _.");
     if (sameName(n, "Guest"))
-        throw std::invalid_argument("That username is not allowed.");
+        throw invalid_argument("That username is not allowed.");
 }
 
-Account* AccountStore::find(const std::string& n)
+Account* AccountStore::find(const string& n)
 {
     for (auto& a : accounts)
         if (sameName(a.name, n))
@@ -79,24 +79,23 @@ Account* AccountStore::find(const std::string& n)
     return nullptr;
 }
 
-// File format, one account per line:  name|password|bestScore|bestXP|bestKills|games
+// File format, one account per line:  name|password|bestXP|games
 void AccountStore::load()
 {
     accounts.clear();
 
-    std::ifstream in(filename);
+    ifstream in(filename);
     if (!in.is_open())
         return; // no file yet, which is normal the first time
 
-    std::string line;
-    while (std::getline(in, line))
+    string line;
+    while (getline(in, line))
     {
-        std::stringstream ss(line);
-        std::string name, pw, score, xp, kills, games;
+        stringstream ss(line);
+        string name, pw, xp, games;
 
-        if (!std::getline(ss, name, '|') || !std::getline(ss, pw, '|') ||
-            !std::getline(ss, score, '|') || !std::getline(ss, xp, '|') ||
-            !std::getline(ss, kills, '|') || !std::getline(ss, games))
+        if (!getline(ss, name, '|') || !getline(ss, pw, '|') ||
+            !getline(ss, xp, '|') || !getline(ss, games))
             continue; // skip bad lines
 
         try
@@ -104,10 +103,8 @@ void AccountStore::load()
             Account a;
             a.name = name;
             a.password = pw;
-            a.bestScore = std::stoi(score);
-            a.bestXP = std::stoi(xp);
-            a.bestKills = std::stoi(kills);
-            a.games = std::stoi(games);
+            a.bestXP = stoi(xp);
+            a.games = stoi(games);
             accounts.push_back(a);
         }
         catch (...)
@@ -119,27 +116,26 @@ void AccountStore::load()
 
 void AccountStore::save() const
 {
-    std::ofstream out(filename, std::ios::trunc);
+    ofstream out(filename, ios::trunc);
     if (!out.is_open())
-        throw std::runtime_error("Could not save to " + filename);
+        throw runtime_error("Could not save to " + filename);
 
     for (const auto& a : accounts)
-        out << a.name << '|' << a.password << '|' << a.bestScore << '|'
-        << a.bestXP << '|' << a.bestKills << '|' << a.games << '\n';
+        out << a.name << '|' << a.password << '|' << a.bestXP << '|' << a.games << '\n';
 }
 
-void AccountStore::registerUser(const std::string& name, const std::string& pw)
+void AccountStore::registerUser(const string& name, const string& pw)
 {
     checkName(name);
 
     if (pw.size() < 4)
-        throw std::invalid_argument("Password must be at least 4 characters.");
+        throw invalid_argument("Password must be at least 4 characters.");
     for (unsigned char c : pw)
-        if (std::isspace(c) || c == '|')
-            throw std::invalid_argument("Password cannot contain spaces or |.");
+        if (isspace(c) || c == '|')
+            throw invalid_argument("Password cannot contain spaces or |.");
 
     if (find(name))
-        throw std::invalid_argument("That username is already taken.");
+        throw invalid_argument("That username is already taken.");
 
     Account a;
     a.name = name;
@@ -148,18 +144,17 @@ void AccountStore::registerUser(const std::string& name, const std::string& pw)
     save();
 }
 
-Account AccountStore::login(const std::string& name, const std::string& pw)
+Account AccountStore::login(const string& name, const string& pw)
 {
     Account* a = find(name);
     if (!a)
-        throw std::runtime_error("No account with that username.");
+        throw runtime_error("No account with that username.");
     if (a->password != pw)
-        throw std::runtime_error("Incorrect password.");
+        throw runtime_error("Incorrect password.");
     return *a;
 }
 
-// Counts the game, and replaces the best result if this score beats it.
-// bestXP and bestKills are the XP and kills from that best game.
+// Counts the game and keeps the highest XP the player has reached
 void AccountStore::recordScore(const Player& p)
 {
     if (p.guest)
@@ -170,40 +165,42 @@ void AccountStore::recordScore(const Player& p)
         return;
 
     a->games++;
-    if (p.score() > a->bestScore)
-    {
-        a->bestScore = p.score();
+    if (p.xp > a->bestXP)
         a->bestXP = p.xp;
-        a->bestKills = p.kills;
-    }
     save();
 }
 
-// Leaderboard: every player who has played, highest score first
-void AccountStore::show()
+// Every player who has played, highest XP first.
+// Used by show() and by the in-game leaderboard screen.
+vector<Account> AccountStore::leaderboard() const
 {
-    std::vector<Account> played;
+    vector<Account> played;
     for (const auto& a : accounts)
         if (a.games > 0)
             played.push_back(a);
 
-    std::sort(played.begin(), played.end(),
-        [](const Account& x, const Account& y) { return x.bestScore > y.bestScore; });
+    stable_sort(played.begin(), played.end(),
+        [](const Account& x, const Account& y) { return x.bestXP > y.bestXP; });
+    return played;
+}
 
-    std::cout << "\n=== Leaderboard ===\n";
+// Prints the leaderboard to the console
+void AccountStore::show()
+{
+    vector<Account> played = leaderboard();
+
+    cout << "\n=== Leaderboard ===\n";
     if (played.empty())
     {
-        std::cout << "No games have been played yet.\n";
+        cout << "No games have been played yet.\n";
         return;
     }
 
-    std::cout << std::left << std::setw(4) << "#" << std::setw(18) << "Name"
-        << std::setw(8) << "Score" << std::setw(8) << "XP"
-        << std::setw(8) << "Kills" << "Games\n";
+    cout << left << setw(4) << "#" << setw(18) << "Name"
+        << setw(10) << "Best XP" << "Games\n";
 
     int rank = 1;
     for (const auto& a : played)
-        std::cout << std::left << std::setw(4) << rank++ << std::setw(18) << a.name
-        << std::setw(8) << a.bestScore << std::setw(8) << a.bestXP
-        << std::setw(8) << a.bestKills << a.games << '\n';
+        cout << left << setw(4) << rank++ << setw(18) << a.name
+        << setw(10) << a.bestXP << a.games << '\n';
 }

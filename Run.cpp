@@ -39,6 +39,44 @@ void runMainMenu()
 		t.setPosition({ x, y });
 	};
 
+	Text leaderboardTitle(font, "Leaderboard", 100);
+	centerText(leaderboardTitle, W / 2.f, H * 0.12f);
+
+	Text backBtn(font, "Back", 48);
+	backBtn.setFillColor(Color::Yellow);
+	centerText(backBtn, W / 2.f, H * 0.88f);
+
+	const float columnX[4] = { W * 0.30f, W * 0.36f, W * 0.62f, W * 0.76f };  
+	vector<Text> columns;
+	for (int i = 0; i < 4; ++i) 
+	{
+		columns.emplace_back(font, "", 36);
+		columns[i].setPosition({ columnX[i], H * 0.25f });
+	}
+
+	auto openLeaderboard = [&]()
+		{
+			string text[4] = { "#\n", "Name\n", "Best XP\n", "Games\n" }; 
+			vector<Account> top = store.leaderboard();
+
+			for (size_t i = 0; i < top.size() && i < 10; ++i)
+			{
+				text[0] += to_string(i + 1) + "\n";
+				text[1] += top[i].name + "\n";
+				text[2] += to_string(top[i].bestXP) + "\n";
+				text[3] += to_string(top[i].games) + "\n";
+			}
+			if (top.empty())
+			{
+				text[1] += "(no games played yet)\n";
+			}
+
+			for (size_t i = 0; i < 4; ++i) 
+			{
+				columns[i].setString(text[i]);
+			}
+		};
+
 	while (window.isOpen())
 	{
 		while (const optional event = window.pollEvent())
@@ -83,7 +121,19 @@ void runMainMenu()
 				{
 					state = ProgramState::MainMenu;
 				}
-				
+
+				break;
+			}
+			case ProgramState::Leaderboard:
+			{
+				const auto* key = event->getIf<Event::KeyPressed>();
+				const auto* click = event->getIf<Event::MouseButtonPressed>();
+
+				if ((key && (key->code == Keyboard::Key::Escape || key->code == Keyboard::Key::Enter)) ||
+					(click && click->button == Mouse::Button::Left && backBtn.getGlobalBounds().contains(Vector2f(click->position))))
+				{
+					state = ProgramState::MainMenu;
+				}
 				break;
 			}
 			case ProgramState::Playing:
@@ -102,7 +152,9 @@ void runMainMenu()
 					}
 				}
 				break;
+
 			}
+			
 		}	
 
 		window.clear(Color(20, 20, 40));

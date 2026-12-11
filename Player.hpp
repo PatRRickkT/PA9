@@ -24,17 +24,24 @@ struct Account
 
 class AccountStore
 {
-private:
     string filename;
     vector<Account> accounts;
 
-    static void checkName(const string& n);
-    void save()const;
+    static void checkName(const string& n); 
+    Account* find(const string& n);
+    void load();                            
+    void save() const;                      
+
 public:
-    void AccountStore(const string& file);
+    explicit AccountStore(const string& file);
+
     void registerUser(const string& name, const string& pw);
+
     Account login(const string& name, const string& pw);
+
     void recordScore(const Player& p);
 
     void show();
+
+    vector<Account> leaderboard() const;
 };
