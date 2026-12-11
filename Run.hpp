@@ -6,7 +6,8 @@
 using namespace std;
 using namespace sf;
 
-enum class ProgramState { Menu, Playing };
+enum class ProgramState { MainMenu, SignIn, SignInEntry, Playing };
+enum class GameMode{SinglePlayer, Coop};
 
 class MenuDisplay : public Drawable
 {
