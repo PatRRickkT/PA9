@@ -286,7 +286,7 @@ vector<Vector2i> Spawn::buildSpawnPoint() const
 	return waypoints; // return for each set found
 }
 
-void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
+void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies) //Claude Helped
 {
 	for (PlacedTower& t : towers)
 	{
