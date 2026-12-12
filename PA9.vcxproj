@@ -96,6 +96,7 @@ xcopy /y /d /q "$(ProjectDir)*.ttf" "$(OutDir)"</Command>
     <ClCompile Include="exampleMain.cpp" />
     <ClCompile Include="gameLoop.cpp" />
     <ClCompile Include="Gui.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Spawn.cpp" />
     <ClCompile Include="tower.cpp" />
     <ClCompile Include="Base.cpp" />

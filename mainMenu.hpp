@@ -133,3 +133,12 @@ public:
         return nullopt;
     }
 };
+
+struct MenuResult
+{
+    bool quit = false;
+    GameMode mode = GameMode::SinglePlayer;
+    Player player;
+};
+
+MenuResult runMainMenu(RenderWindow& window, const Font& font, AccountStore& store);
