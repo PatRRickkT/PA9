@@ -3,32 +3,24 @@
 #include "UserLogin.hpp"
 #include "Player.hpp"
 
-void runMainMenu()
+
+MenuResult runMainMenu(RenderWindow& window, const Font& font, AccountStore& store) 
 {
-	const float W = 1920.0;
-	const float H = 1080.0;
+	const float W = static_cast<float>(window.getSize().x); 
+	const float H = static_cast<float>(window.getSize().y);
 
-	RenderWindow window(VideoMode({ 1920, 1080}), "Tower Defense | Menu");
-	window.setFramerateLimit(60);
+	MenuResult result; 
 
-	Font font; 
-	if (!font.openFromFile("BBHBogle-Regular.ttf")) {
-		return;
-	}
-
-	AccountStore store("players.txt");
-	Player player;
 	MenuDisplay mainMenu(font, W, H);
 
 	mainMenu.setTitle("Tower Defense");
 	mainMenu.setLabel("Single Player");
-	//mainMenu.setLabel("Co-op");
 	mainMenu.setLabel("Infinite Mode");
+	mainMenu.setLabel("Leaderboard");
 	mainMenu.setLabel("Quit");
 
-
-
-	// TODO add author to title screen;
+	// TODO set authors
+	// TODO store info
 
 	ProgramState state = ProgramState::MainMenu;
 	GameMode mode = GameMode::SinglePlayer;
@@ -37,12 +29,13 @@ void runMainMenu()
 
 	Text screenText(font, "", 48);
 	auto centerText = [](Text& t, float x, float y)
-	{
-		FloatRect b = t.getLocalBounds();
-		t.setOrigin({ b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f });
-		t.setPosition({ x, y });
-	};
+		{
+			FloatRect b = t.getLocalBounds();
+			t.setOrigin({ b.position.x + b.size.x / 2.f, b.position.y + b.size.y / 2.f });
+			t.setPosition({ x, y });
+		};
 
+	// Leaderboard screen. One Text per column so the columns line up.
 	Text leaderboardTitle(font, "Leaderboard", 100);
 	centerText(leaderboardTitle, W / 2.f, H * 0.12f);
 
@@ -50,17 +43,18 @@ void runMainMenu()
 	backBtn.setFillColor(Color::Yellow);
 	centerText(backBtn, W / 2.f, H * 0.88f);
 
-	const float columnX[4] = { W * 0.30f, W * 0.36f, W * 0.62f, W * 0.76f };  
+	const float columnX[4] = { W * 0.30f, W * 0.36f, W * 0.62f, W * 0.76f };
 	vector<Text> columns;
-	for (int i = 0; i < 4; ++i) 
+	for (int i = 0; i < 4; ++i)
 	{
 		columns.emplace_back(font, "", 36);
 		columns[i].setPosition({ columnX[i], H * 0.25f });
 	}
 
+	// Fills the columns with the top 10 players from the store
 	auto openLeaderboard = [&]()
 		{
-			string text[4] = { "#\n", "Name\n", "Best XP\n", "Games\n" }; 
+			string text[4] = { "#\n", "Name\n", "Best XP\n", "Games\n" };
 			vector<Account> top = store.leaderboard();
 
 			for (size_t i = 0; i < top.size() && i < 10; ++i)
@@ -75,7 +69,7 @@ void runMainMenu()
 				text[1] += "(no games played yet)\n";
 			}
 
-			for (size_t i = 0; i < 4; ++i) 
+			for (size_t i = 0; i < 4; ++i)
 			{
 				columns[i].setString(text[i]);
 			}
@@ -88,17 +82,20 @@ void runMainMenu()
 			if (event->is<Event::Closed>()) // From claude to handle multiple framerates
 			{
 				window.close();
+				result.quit = true;
+				return result;
 			}
 
-			switch (state)
+			switch (state)Deb
 			{
 			case ProgramState::MainMenu:
 				if (auto choice = mainMenu.handleEvent(*event))
 				{
-					if (*choice <= 2) // Single player and infinite mode both go to sign in
+					if (*choice <= 2)
 					{
-						const GameMode modes[] = { GameMode::SinglePlayer, GameMode::Infinite };
-						const char* titles[] = { "Single Player | Sign In", "Infinite Mode - Sign In" };
+						const GameMode modes[] = { GameMode::SinglePlayer,  GameMode::Infinite };
+						const char* titles[] = { "Single Player - Sign In", "Infinite Mode - Sign In" };
+
 						mode = modes[*choice];
 						signIn.setTitle(titles[*choice]);
 						signIn.reset();
@@ -107,28 +104,32 @@ void runMainMenu()
 					}
 					else if (*choice == 3)
 					{
-						window.close();
+						openLeaderboard();
+						state = ProgramState::Leaderboard;
+					}
+					else if (*choice == 4)
+					{
+						result.quit = true; 
+						return result;
 					}
 				}
 				break;
-		
+
 			case ProgramState::SignIn:
 			{
 				auto action = signIn.handleEvent(*event);
-
 				if (action == SignInScreen::Action::SignedIn || action == SignInScreen::Action::Guest)
 				{
-					player = signIn.player();
-					state = ProgramState::Playing;
+					result.player = signIn.player();
+					result.mode = mode;
+					return result;
 				}
 				else if (action == SignInScreen::Action::Back)
-				{
 					state = ProgramState::MainMenu;
-				}
-
 				break;
 			}
-			case ProgramState::Leaderboard:
+
+			case ProgramState::Leaderboard: // Esc, Enter or clicking Back returns to the main menu
 			{
 				const auto* key = event->getIf<Event::KeyPressed>();
 				const auto* click = event->getIf<Event::MouseButtonPressed>();
@@ -140,26 +141,9 @@ void runMainMenu()
 				}
 				break;
 			}
-			case ProgramState::Playing:
-			
-
-				// CODE FOR GAME PLAYING GOES HERE //
-
-				if (const auto* key = event->getIf<sf::Event::KeyPressed>())
-				{
-
-					if (key->code == sf::Keyboard::Key::Escape)
-					{
-						store.recordScore(player); // guests are ignored by recordScore
-						player = Player{};
-						state = ProgramState::MainMenu;
-					}
-				}
-				break;
 
 			}
-			
-		}	
+		}
 
 		window.clear(Color(20, 20, 40));
 
@@ -171,17 +155,21 @@ void runMainMenu()
 		case ProgramState::SignIn:
 			window.draw(signIn);
 			break;
-		
-		case ProgramState::Playing:
-			// GUI CODE GOES HERE FOR GAME
+
+		case ProgramState::Leaderboard:
+			window.draw(leaderboardTitle);
+			for (const auto& column : columns)
+			{
+				window.draw(column);
+			}
+			window.draw(backBtn);
 			break;
+
 		}
 
 		window.display();
 	}
 
-	if (state == ProgramState::Playing)
-	{
-		store.recordScore(player);
-	}
+	result.quit = true; 
+	return result;
 }
