@@ -86,7 +86,7 @@ MenuResult runMainMenu(RenderWindow& window, const Font& font, AccountStore& sto
 				return result;
 			}
 
-			switch (state)Deb
+			switch (state)
 			{
 			case ProgramState::MainMenu:
 				if (auto choice = mainMenu.handleEvent(*event))

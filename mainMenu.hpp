@@ -42,17 +42,17 @@ private:
 
     void layout()
     {
-        windowTitle.setCharacterSize(static_cast<unsigned>(height * 0.11f));
-        centerText(windowTitle, width / 2.0, height* 2.0);
+        windowTitle.setCharacterSize(static_cast<unsigned>(height * 0.11f)); // title size scales with the window height
+        centerText(windowTitle, width / 2.f, height * 0.2f); // title near the top
 
         for (size_t i = 0; i < labels.size(); ++i)
         {
             labels[i].setCharacterSize(static_cast<unsigned>(height * .06));
-            centerText(labels[i], 960, 540);
+            centerText(labels[i], width / 2.f, height * 0.45f + i * height * 0.11f); // each label is lower than the one before
         }
 
         updateColors();
-    }
+    };
 
     void updateColors()
     {
