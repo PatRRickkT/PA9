@@ -63,7 +63,7 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
     Gui gameGui(gameFont, window);
     const int STARTING_XP = 500;
     gameGui.setxpCount(STARTING_XP);
-    gameGui.showUpgrades(TowerType::Flamethrower);
+    // CUT (upgrades): gameGui.showUpgrades(TowerType::Flamethrower);
 
     player.xp = 0;
     player.kills = 0;
@@ -138,10 +138,10 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
                     gameGui.setxpCount(gameGui.getXpCount() - gameGui.getTowerCost(type)); // Deducts appropriate amount of xp
             }
 
-            // Code block for clicking a tower upgrade
-            int slot = gameGui.takeUpgradeClick();
-            if (slot != -1)
-                std::cout << "Upgrade Slot " << slot << std::endl;
+            // CUT (upgrades): // Code block for clicking a tower upgrade
+            // CUT (upgrades): int slot = gameGui.takeUpgradeClick();
+            // CUT (upgrades): if (slot != -1)
+            // CUT (upgrades):     std::cout << "Upgrade Slot " << slot << std::endl;
 
             float dt = clock.restart().asSeconds();
             spawn.updateTowers(dt, enemies);
