@@ -7,6 +7,7 @@
 #include "GunTower.hpp"
 #include "Entity.h"
 #include "TowerType.hpp"
+#include "Wall.hpp"
 using sf::RenderWindow;
 using sf::RectangleShape;
 using sf::Color;
@@ -29,7 +30,8 @@ enum class TileType {
 	Grass,   // Tower placement tiles
 	Path,    // Enemy walking path tiles
 	Spawn,   // Enemy spawnpoint tiles
-	Base     // Player base tiles
+	Base,     // Player base tiles
+	Wall
 };
 
 class Spawn
@@ -38,7 +40,6 @@ private:
 	//----------------------------- Data members
 	// Program constants
 	RenderWindow& window;
-
 
 	int rows;
 	int cols;
@@ -59,6 +60,7 @@ private:
 	bool canPlaceOn(TowerType type, TileType tile) const; // Checks if a tower can be placed on a certain tile (Path for wall, Grass for gun and flame)
 
 public:
+	bool isWall = false; //wall marker
 	// Standard functions
 	Spawn(RenderWindow& gameWindow);
 	static constexpr float TILE_SIZE = 60.f;
@@ -69,6 +71,7 @@ public:
 
 	// Tower Placement
 	TileType getTile(int curRow, int curCol) const; // Returns the tile type at a grid position (Used for checking if towers can be placed on a tile)
+	void setTile(int curRow, int curCol, TileType newTile); // replace tile w char of choosing at r,c
 	bool screenToTile(Vector2f position, int& row, int& col) const; // Converts a screen position to a grid position for map generationo
 	bool placeTower(TowerType type, Vector2f screenPosition); // Places a tower onto the screen. Returns true if successfully placed.
 	void drawTowers(); // Draws all the palced towers.
@@ -76,9 +79,12 @@ public:
 
 	// Misc
 	void updateTileHighlight(Vector2f mousePos, bool dragging, TowerType type); // While dragging tower for placement, highlights valid/invalid spots
-	
+
 	vector<Vector2i> buildSpawnPoint() const; // Constructs the spawnpoint of the entities depending on where S/Spawnpoint tile is on map
 
 	void updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies); // Reloads towers and shoots enemies in range
+
+	//vector<Vector2f> findWallPos(vector<string> map) const; // find 'W' tile type on '#' path
+	void damageWall(int row, int collumn, double damage);
 };
 
