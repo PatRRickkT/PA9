@@ -38,7 +38,7 @@ private:
 	Texture heartTexture;
 	Texture menuTexture;
 	Texture gunTexture;
-	Texture flameTexture;
+	// CUT (flamethrower): Texture flameTexture;
 	Texture wallTexture;
 
 	// Gui Base Layout
@@ -56,27 +56,27 @@ private:
 	RectangleShape towerTitleBase;
 	Text towerTitle;
 	
-	// Upgrade interface
-	RectangleShape upgradeInterfaceBase;
-	RectangleShape upgradeTitleBase;
-	Text upgradeTitle;
+	// CUT (upgrades): // Upgrade interface
+	// CUT (upgrades): RectangleShape upgradeInterfaceBase;
+	// CUT (upgrades): RectangleShape upgradeTitleBase;
+	// CUT (upgrades): Text upgradeTitle;
 
 
-	// Upgrade slots
-	bool upgradesVisible;
-	TowerType selectedTower;
-	RectangleShape upgradeSlots[3];
-	std::vector<Text> upgradeLabels;
-	int upgradeClicked; // -1 = none, otherwise slot index 0-2
+	// CUT (upgrades): // Upgrade slots
+	// CUT (upgrades): bool upgradesVisible;
+	// CUT (upgrades): TowerType selectedTower;
+	// CUT (upgrades): RectangleShape upgradeSlots[3];
+	// CUT (upgrades): std::vector<Text> upgradeLabels;
+	// CUT (upgrades): int upgradeClicked; // -1 = none, otherwise slot index 0-2
 
 	// Tower buttons
 	RectangleShape gunTowerLogo;
-	RectangleShape flamethrowerTowerLogo;
+	// CUT (flamethrower): RectangleShape flamethrowerTowerLogo;
 	RectangleShape wallTowerLogo;
 
 	// Tower prices
 	Text gunCostText;
-	Text flameCostText;
+	// CUT (flamethrower): Text flameCostText;
 	Text wallCostText;
 
 	// Dragging & dropping towers
@@ -168,9 +168,9 @@ public:
 	
 	void drawTowerLogos(); // Displays tower logos in tower interface
 
-	void showUpgrades(TowerType type); // Opens the upgrade panel for chosen tower
-	void hideUpgrades();               // Closes upgrade panel for chosen tower
-	void drawUpgradePanel();           // Draws the slots if visible
+	// CUT (upgrades): void showUpgrades(TowerType type); // Opens the upgrade panel for chosen tower
+	// CUT (upgrades): void hideUpgrades();               // Closes upgrade panel for chosen tower
+	// CUT (upgrades): void drawUpgradePanel();           // Draws the slots if visible
 
 	void drawGameOver(); // Dims the screen and shows "GAME OVER"
 	void drawWin();      // Dims the screen and shows "YOU WIN"
@@ -194,7 +194,7 @@ public:
 
 	bool canAfford(TowerType type) const; // Checks if there is enough XP for player to purchase tower
 
-	int takeUpgradeClick(); // Returns which upgrade slot was clicked and resets back to -1
+	// CUT (upgrades): int takeUpgradeClick(); // Returns which upgrade slot was clicked and resets back to -1
 	//---------------------------------------------------------
 	// Other
 	void reset(); // Function for resseting values if we include a new game implementation after one has been done

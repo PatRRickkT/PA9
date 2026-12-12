@@ -63,7 +63,7 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
     Gui gameGui(gameFont, window);
     const int STARTING_XP = 500;
     gameGui.setxpCount(STARTING_XP);
-    gameGui.showUpgrades(TowerType::Flamethrower);
+    // CUT (upgrades): gameGui.showUpgrades(TowerType::Flamethrower);
 
     player.xp = 0;
     player.kills = 0;
@@ -138,10 +138,10 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
                     gameGui.setxpCount(gameGui.getXpCount() - gameGui.getTowerCost(type)); // Deducts appropriate amount of xp
             }
 
-            // Code block for clicking a tower upgrade
-            int slot = gameGui.takeUpgradeClick();
-            if (slot != -1)
-                std::cout << "Upgrade Slot " << slot << std::endl;
+            // CUT (upgrades): // Code block for clicking a tower upgrade
+            // CUT (upgrades): int slot = gameGui.takeUpgradeClick();
+            // CUT (upgrades): if (slot != -1)
+            // CUT (upgrades):     std::cout << "Upgrade Slot " << slot << std::endl;
 
             float dt = clock.restart().asSeconds();
             spawn.updateTowers(dt, enemies);
@@ -179,10 +179,34 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
                 }
             }
 
-            for (auto it = enemies.begin(); it != enemies.end(); ) {
-                (*it)->update(dt); // move enemy for frame
+            char game = '\0';
+            if (mode == GameMode::Infinite) { // for damage done Infinite or Normal mode
+                game = 'I'; 
+            }
+            else {
+                game = 'N';
+            }
+            for (auto it = enemies.begin(); it != enemies.end();) {
+                Entity& e1 = *(*it);
 
+                int Col = 0;
+                int Row = 0;
+                bool blocked = false;
+                if (e1.hasNextWaypoint()) { // if enemy has next waypoint
 
+                    Vector2f next = e1.nextWaypoint();
+                    Col = static_cast<int>(next.x / Spawn::TILE_SIZE); 
+                    Row = static_cast<int>(next.y / Spawn::TILE_SIZE);
+                    blocked = (spawn.getTile(Row, Col) == TileType::Wall); // blocked?
+                }
+
+                e1.setBlocked(blocked);//set blocked status
+
+                e1.update(dt);// move enemy for frame
+
+                if (blocked && e1.getAttackReady()) { // if blocked = true and attack is ready
+                    spawn.damageWall(Row, Col, e1.damageDone(game, waveCounter));//damage wall, damage multiplier applied
+                }
                 if (!(*it)->isAlive()) {
 
                     gameGui.setxpCount(gameGui.getXpCount() + (*it)->xpValue()); // if not alive-> set XP in gui bar

@@ -1,5 +1,6 @@
 #include "Spawn.hpp"
 #include "TowerType.hpp"
+#include "Zombie1.h"
 
 
 
@@ -13,7 +14,6 @@ Spawn::Spawn(RenderWindow& gameWindow) :
 	// # = path
 	// S = enemy spawn     
 	// B = base
-
 
 	// 2d array. load map will read each character and convert each into the apporpirate tile type
 	// If we wanna make multiple maps, we can make multiple layouts and adjust accordingly
@@ -53,7 +53,7 @@ void Spawn::loadMap(const vector<string>& layout)
 	tileShapes.clear();
 
 	for (int r = 0; r < rows; r++) // Loop to go through every row and column to read
-								   // layout symbols
+		// layout symbols
 	{
 		for (int c = 0; c < cols; c++)
 		{
@@ -63,17 +63,17 @@ void Spawn::loadMap(const vector<string>& layout)
 			Color color = Color(80, 170, 80); // Defaults tiles to grass
 
 			// Checks symbol to see if a difference tile should be placed.
-			if (ch == '#') { 
-				type = TileType::Path;  
-				color = Color(200, 170, 110); 
+			if (ch == '#') {
+				type = TileType::Path;
+				color = Color(200, 170, 110);
 			}
-			if (ch == 'S') { 
-				type = TileType::Spawn; 
-				color = Color(170, 50, 50); 
+			if (ch == 'S') {
+				type = TileType::Spawn;
+				color = Color(170, 50, 50);
 			}
 			if (ch == 'B') {
 				type = TileType::Base;
-				color = Color(60, 80, 190); 
+				color = Color(60, 80, 190);
 			}
 
 			// Changes grid slot to appropriate type
@@ -86,8 +86,8 @@ void Spawn::loadMap(const vector<string>& layout)
 			tile.setOutlineThickness(-1.f);
 			tile.setOutlineColor(Color(0, 0, 0, 60));
 			tileShapes.push_back(tile); // Saves all the titles into tile shape vector
-									    // drawMap() uses for loop to go through vector
-									    // and print the tiles in their apporpirate spots
+			// drawMap() uses for loop to go through vector
+			// and print the tiles in their apporpirate spots
 		}
 	}
 }
@@ -98,7 +98,7 @@ bool Spawn::isOccupied(int curRow, int curCol) const
 		if (t.towerRow == curRow && t.towerCol == curCol) { // If same location found, return true for occupied
 			return true;
 		}
-		
+
 	}
 	return false;
 }
@@ -123,6 +123,11 @@ TileType Spawn::getTile(int row, int col) const
 		return TileType::Path; // Makes out of bound tiles not buildable just in case
 
 	return grid[row][col];
+}
+
+void Spawn::setTile(int curRow, int curCol, TileType newTile)
+{
+	grid[curRow][curCol] = newTile;
 }
 
 bool Spawn::screenToTile(Vector2f position, int& row, int& col) const
@@ -161,7 +166,7 @@ bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
 	newTower.shape.setPosition({ col * TILE_SIZE + TILE_SIZE / 2.f, row * TILE_SIZE + TILE_SIZE / 2.f }); // Snaps the tower to the tile's center
 	newTower.shape.setOutlineThickness(-2.f);
 	newTower.shape.setOutlineColor(Color::Black);
-	
+
 	switch (type) // Placeholder cases until we figure out images/sprites for towers
 	{
 	case TowerType::Gun:
@@ -180,8 +185,15 @@ bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
 		newTower.logic = std::make_unique<GunTower>(centerX, centerY);
 	}
 
+	if (type == TowerType::Wall) {
+		int centerX = static_cast<int>(col * TILE_SIZE + TILE_SIZE / 2.f);
+		int centerY = static_cast<int>(row * TILE_SIZE + TILE_SIZE / 2.f);
+		newTower.logic = std::make_unique<Wall>(centerX, centerY);
+		setTile(row, col, TileType::Wall);
+	}
+
 	towers.push_back(std::move(newTower)); // unique_ptr can't be copied, only moved
-	return true; 
+	return true;
 }
 
 void Spawn::drawTowers()
@@ -192,6 +204,10 @@ void Spawn::drawTowers()
 
 void Spawn::clearTowers()
 {
+	for (const PlacedTower& t : towers) {
+		setTile(t.towerRow, t.towerCol, TileType::Path); // clear walls replace
+	}
+
 	towers.clear();
 }
 
@@ -253,7 +269,7 @@ vector<Vector2i> Spawn::buildSpawnPoint() const
 		waypoints.push_back(current);
 		visited[current.y][current.x] = true;
 
-		
+
 		if (grid[current.y][current.x] == TileType::Base) { // stop when base tile 
 			break;
 		}
@@ -269,7 +285,7 @@ vector<Vector2i> Spawn::buildSpawnPoint() const
 				TileType nextTile = grid[nextR][nextC];
 
 				if (!visited[nextR][nextC] &&
-					(nextTile == TileType::Path || nextTile == TileType::Base)) { 
+					(nextTile == TileType::Path || nextTile == TileType::Base || nextTile == TileType::Wall)) {
 					current = { nextC, nextR }; // move current to new unvistited tile
 					foundNext = true; // found next waypoint
 					break;
@@ -296,6 +312,9 @@ void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
 			if (t.flashTimer <= 0.f && t.type == TowerType::Gun)
 				t.shape.setTexture(&gunTowerTexture);
 		}
+
+		if (t.type == TowerType::Wall) // walls dont shoot
+			continue;
 
 		if (!t.logic)
 			continue; // flamethrower and wall currently not implemented
@@ -330,4 +349,23 @@ void Spawn::updateTowers(float dt, vector<std::unique_ptr<Entity>>& enemies)
 		}
 	}
 }
+
+void Spawn::damageWall(int row1, int collumn, double damage)
+
+{
+	for (auto it = towers.begin(); it != towers.end(); ++it) {
+		if (it->type == TowerType::Wall && it->towerCol == collumn && it->towerRow == row1) { // if type is a wall and it at location x,y
+			it->logic->takeDamage(damage); // wall takes damage!
+			
+			if (it->logic->isDestroyed()) {
+				setTile(row1, collumn, TileType::Path); // replace w normal '#' path tile 
+				towers.erase(it);
+			}
+			return;
+		}
+
+	}
+}
+
+
 
