@@ -17,6 +17,16 @@ using sf::Vector2f;
 using std::string;
 using std::to_string;
 
+// Used ai to learn how to handle events.
+// Prompt: if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>()). Can you explain what
+// each part of this means
+// Reason: I wanted to understand how the events worked and what each part does.
+// Response: sf::Event can be a variety of types such as key pressed, key released, etc.
+// getIf<T> Checks if the event is currently that event. In this case, checks if event is key pressed
+// sf::Event::KeyPressed is the actual event, one of many you can choose from.
+// and finally wrapping it in an "if" statement is the trick. Declaring the variable inside of an
+// if statement uses it as the condition. If that event is happening, then it will run the code
+// inside of the if statement body.
 class Gui
 {
 private:

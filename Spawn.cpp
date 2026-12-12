@@ -2,7 +2,16 @@
 #include "TowerType.hpp"
 
 
-
+// 1st Gen AI Prompt: Im currently trying to create a map for my tower defense game. However, I want
+// to be able to modify the map so it's not set. Here is the plan we have for it (I pasted the plan
+// for spawn here). The 4 tiles I intend to use are path tiles (where enemies walk), grass tiles (towers are placed),
+// spawn tile (spawn point for enemies) and a base tile. Can you give me some ideas on how to approach this?
+// Reason: I wanted to find a flexible way for us to try out and test difference maps without having to completely
+// hardcode graphics under the interface, but wasn't sure on how to approrach it.
+// Response: Claude gave me 3 ideas. One idea was to let the user make the map during the start. The second was to
+// hardcode multiple shapes into the window and then edit them in the code individually, and the last idea was 
+// to create an array of characters, and convert them into the proper tile types, which is the option I chose
+// considering how easy it would be for us to edit/make new maps.
 Spawn::Spawn(RenderWindow& gameWindow) :
 	window(gameWindow),
 	rows(0),
@@ -136,6 +145,7 @@ bool Spawn::screenToTile(Vector2f position, int& row, int& col) const
 
 	return row < rows && col < cols;
 }
+
 
 bool Spawn::placeTower(TowerType type, Vector2f screenPosition)
 {

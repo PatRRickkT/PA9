@@ -1,3 +1,6 @@
+/*
+Gen AI used for certain functions (check Spawn.cpp for prompts and comments)
+*/
 #pragma once
 #include <iostream>
 #include <string>

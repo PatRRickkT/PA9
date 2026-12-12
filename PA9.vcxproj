@@ -104,6 +104,7 @@ xcopy /y /d /q "$(ProjectDir)*.ttf" "$(OutDir)"</Command>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Run.hpp" />
+    <ClInclude Include="TestCases.hpp" />
     <ClInclude Include="UserLogin.hpp" />
     <ClInclude Include="Gui.hpp" />
     <ClInclude Include="Spawn.hpp" />
