@@ -91,12 +91,12 @@ xcopy /y /d /q "$(ProjectDir)*.ttf" "$(OutDir)"</Command>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\PatRRickkT\PA9\mainMenu.cpp" />
     <ClCompile Include="AccountStore.cpp" />
     <ClCompile Include="exampleMain.cpp" />
     <ClCompile Include="gameLoop.cpp" />
     <ClCompile Include="Gui.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="mainMenu.cpp" />
     <ClCompile Include="Spawn.cpp" />
     <ClCompile Include="tower.cpp" />
     <ClCompile Include="Base.cpp" />
@@ -108,6 +108,7 @@ xcopy /y /d /q "$(ProjectDir)*.ttf" "$(OutDir)"</Command>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\PatRRickkT\PA9\gameLoop.h" />
+    <ClInclude Include="gameLoop.h" />
     <ClInclude Include="mainMenu.hpp" />
     <ClInclude Include="Player.hpp" />
     <ClInclude Include="Run.hpp" />

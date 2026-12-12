@@ -6,7 +6,7 @@
 #include "Entity.h"
 #include "Zombie1.h"
 
-int main()
+int mainTest()
 {
     srand(static_cast<unsigned>(time(0)));
 	sf::RenderWindow window(sf::VideoMode({ 1920, 1080 }), "TD Test");

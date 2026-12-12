@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Player.hpp"
+#include "gameLoop.h"
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include <optional>
@@ -9,7 +11,6 @@ using namespace std;
 using namespace sf;
 
 enum class ProgramState { MainMenu, SignIn, SignInEntry, Playing, Leaderboard };
-enum class GameMode{SinglePlayer, Infinite};
 
 class MenuDisplay : public Drawable
 {

@@ -14,15 +14,6 @@ public:
 	enum class Action { None, SignedIn, Guest, Back };
 
 private:
-	Font& font;
-	float width;
-	float height;
-
-	Text title;
-	Text message;
-	vector<Text> labels;
-	vector<Text> fieldText;
-	array<RectangleShape, 2>boxes;
 
 	AccountStore& store;
 	float cx;                 // horizontal center of the window
@@ -57,7 +48,7 @@ private:
 		target.draw(backBtn, labels);
 	}
 
-	Action submit(bool create) //Claude helped
+	Action submit(bool create) //Claude helped with this function
 	{
 		try
 		{
@@ -110,8 +101,7 @@ public:
 		signInBtn(font, "Sign In", 40), newBtn(font, "New Account", 40),
 		guestBtn(font, "Play as Guest", 40), backBtn(font, "Back", 40) 
 	{
-		// Claude helped
-		const float top = height * 0.30f;
+		const float top = height * 0.30f; // Claude helped with the parameters for sign in screen
 
 		centerText(title, cx, height * 0.15f);
 

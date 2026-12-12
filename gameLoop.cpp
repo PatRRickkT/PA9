@@ -197,11 +197,6 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
             }
         }
     }
-
-        
-   
-
-  
         
     window.clear(sf::Color::Black);
     spawn.drawMap();
@@ -224,5 +219,6 @@ GameResult runGame(RenderWindow& window, Font& gameFont, AccountStore& store, Pl
         std::cout << "Game over, base died" << std::endl;
     else if (gameWon)
         std::cout << "You win! Survived all " << TOTAL_WAVES << " waves" << std::endl;
-    return 0;
+   
+    return GameResult::Quit;
 }

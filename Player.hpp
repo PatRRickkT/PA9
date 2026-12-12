@@ -17,7 +17,7 @@ struct Player
 struct Account
 {
     string name;
-    string passwowrd;
+    string password;
     int bestXP;
     int games = 0;
 };

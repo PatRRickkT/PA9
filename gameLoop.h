@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include "Player.hpp"
 
-enum class GameMode { SinglePlayer, Coop, Infinite };
+enum class GameMode { SinglePlayer, Infinite };
 
 
 enum class GameResult
